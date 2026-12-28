@@ -48,3 +48,11 @@
 - `id`: Hitung pajak properti Saudi RETT 5% (bebas pajak rumah pertama 1 juta SAR) dan PPN 15% secara luring.
 - `vi`: Tính ngoại tuyến thuế bất động sản 5% RETT (miễn 1 triệu SAR nhà đầu tiên) và thuế VAT 15% tại Ả Rập Xê Út.
 - `th`: คำนวณภาษีอสังหาฯ RETT 5% (ลดหย่อนบ้านหลังแรก 1 ล้านริยัล) และ VAT 15% ของซาอุดีอาระเบียแบบออฟไลน์
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-28T03:03:13.893Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/sa-rett-vat（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/sa-rett-vat/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs sa-rett-vat --sync --queue` 投遞至 `webApps` 待合批收錄。
