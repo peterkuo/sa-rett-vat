@@ -1,115 +1,1096 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="SA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="sa-rett-vat — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Saudi Arabia ZATCA Real Estate Transaction Tax (RETT 5% with Saudi citizen First Home SAR 1,000,000 exemption) and 15% VAT inclusive/exclusive invoice calculator. 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="sa-rett-vat">
-  <meta property="og:description" content="sa-rett-vat — a simple offline counter for phones, tablets and desktops.">
-  <title>sa-rett-vat</title>
+  <meta property="og:title" content="Saudi RETT 5% &amp; VAT 15%">
+  <meta property="og:description" content="Calculate Saudi ZATCA 5% RETT (with SAR 1M First Home exemption) and 15% VAT invoices locally and offline.">
+  <title>Saudi RETT 5% &amp; VAT 15%</title>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #1f2923;
+  --muted: #556159;
+  --accent: #1d5c43;
+  --accent-soft: #e6f0eb;
+  --exempt: #3d7a61;
+  --warn: #8a5310;
+  --warn-soft: #fbf1de;
+  --danger: #942b2b;
+  --danger-soft: #faeaea;
+  --line: #dedbd0;
+  --soft: #ebe8dd;
+  --radius: 13px;
+  --tap-min: 44px;
+  --top-gap: 32px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(24px, 4svh, 52px); }
 }
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 10px; }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 14px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+@media screen {
+  [hidden] { display: none !important; }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(16px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: start;
+}
+
+main {
+  width: min(100%, 68rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title-row strong {
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.region-badge {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.74rem;
+  line-height: 1.2;
+  color: var(--muted);
+  user-select: text;
+  -webkit-user-select: text;
+}
+.beta-tag, .byline { color: var(--muted); font-weight: 500; }
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.12s ease, background-color 0.12s ease;
+}
+
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.review-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid #ead4ab;
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+.banner-ico {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-tab {
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  line-height: 1.2;
+}
+
+.mode-tab[aria-selected="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 13px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+
+.hero-card { gap: 8px; }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.status-pill.is-exempt {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+#heroOutput {
+  display: block;
+  font-size: clamp(1.8rem, 5.5vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.sub-metric {
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  min-width: 0;
+}
+
+.bd-cell span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); font-size: 0.82rem; }
+.accent-text { color: var(--accent); }
+
+.ratio-bar {
+  display: flex;
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--soft);
+  gap: 1px;
+}
+
+.bar-seg { height: 100%; transition: width 0.16s ease; }
+.bar-base { background: #8da598; }
+.bar-exempt { background: #c59b45; }
+.bar-tax { background: var(--accent); }
+
+.compare-hint {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.38;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  padding-top: 2px;
+}
+
+.btn-primary, .btn-secondary, .btn-ghost, .btn-ghost-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  min-height: var(--tap-min);
+  padding: 8px 10px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--soft);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost-danger {
+  background: transparent;
+  color: var(--danger);
+  border: 1px solid #e6c6c6;
+}
+
+.btn-ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mobile-subtabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  background: var(--soft);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.subtab-btn {
+  background: transparent;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-radius: 9px;
+  color: var(--muted);
+}
+
+.subtab-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 2px #00000014;
+}
+
+.controls-card, .details-card {
+  display: none;
+}
+
+.controls-card.is-active, .details-card.is-active {
+  display: grid;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  min-width: 0;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: stretch;
+}
+
+.step-btn {
+  min-width: 60px;
+  font-weight: 600;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+}
+
+.input-box {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 0 10px;
+}
+
+.input-box:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+#amountInput {
+  width: 0;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  padding: 8px 2px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.unit-tag {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.preset-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.preset-btn.is-current {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.dir-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dir-btn, .seg-btn {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.dir-btn[aria-pressed="true"], .seg-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.rate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.seg-btn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  justify-items: center;
+  text-align: center;
+}
+
+.seg-btn strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
+.seg-btn small { font-size: 0.74rem; color: var(--muted); font-weight: 500; }
+
+.relief-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: start;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.relief-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.toggle-text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.toggle-text strong { font-size: 0.86rem; line-height: 1.3; }
+.toggle-text small { font-size: 0.76rem; color: var(--muted); font-weight: 400; line-height: 1.35; }
+
+.check-ico {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.check-ico .tick { opacity: 0; }
+.relief-toggle[aria-pressed="true"] .check-ico { stroke: var(--accent); }
+.relief-toggle[aria-pressed="true"] .check-ico .tick { opacity: 1; }
+
+.utility-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.doc-details {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: var(--bg);
+}
+
+.doc-details summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+}
+
+.doc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.doc-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  min-width: 0;
+}
+
+.doc-field span {
+  font-size: 0.74rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.doc-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  padding: 6px 9px;
+  font-size: 0.88rem;
+}
+
+.rule-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.rule-brief strong { font-size: 0.84rem; }
+.rule-brief p { margin: 0; line-height: 1.45; }
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.4;
+}
+
+@media (min-width: 900px) {
+  .mobile-subtabs { display: none; }
+  .workspace {
+    grid-template-columns: minmax(360px, 430px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "inputs hero"
+      "inputs breakdown";
+    gap: 14px;
+    align-items: start;
+  }
+  .controls-card {
+    display: grid;
+    grid-area: inputs;
+  }
+  .hero-card {
+    grid-area: hero;
+  }
+  .details-card {
+    display: grid;
+    grid-area: breakdown;
+  }
+  .breakdown-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+dialog h2 { margin: 0; font-size: 1.15rem; }
+dialog h3 { margin: 1rem 0 0.25rem; font-size: 0.96rem; }
+dialog p { margin: 0.25rem 0; font-size: 0.92rem; line-height: 1.5; }
+.help-section { margin-top: 0.65rem; }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0.85rem;
+}
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+.lang-row #language {
+  flex: 1 1 auto;
+  min-width: min(7.4rem, 100%);
+  max-width: 100%;
+  background: var(--soft);
+}
+
+#offline { display: block; margin-top: 0.9rem; text-align: center; text-decoration: none; }
+footer { border-top: 1px solid var(--line); margin-top: 1.25rem; padding-top: 0.9rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); margin-top: 0.8rem; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.9rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit; background: var(--soft);
+  text-decoration: none; padding: 8px 12px; border-radius: 12px;
+  min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+#toast:not(:popover-open):not(.show) { display: none; }
+#toast {
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  box-shadow: 0 6px 20px #0003;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show { display: inline-flex; opacity: 1; }
+#undoBtn {
+  min-height: 36px;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+html[dir="rtl"] #heroOutput,
+html[dir="rtl"] .bd-cell strong {
+  text-align: right;
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body {
+    background: #fff;
+    color: #111;
+    padding: 0;
+    display: block;
+  }
+  main { width: 100%; max-width: none; display: block; }
+  .topbar, .review-banner, .mode-tabs, .workspace, .disclaimer, dialog, #toast {
+    display: none !important;
+  }
+  #printSheet {
+    display: block !important;
+    border: 1px solid #bbb;
+    border-radius: 6px;
+    padding: 16px 18px;
+  }
+  .print-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    border-bottom: 2px solid #1d5c43;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .print-head h1 { margin: 0; font-size: 16pt; color: #1d5c43; }
+  .print-head p { margin: 2px 0 0; font-size: 9.5pt; color: #444; }
+  .print-meta { font-size: 9pt; color: #333; line-height: 1.5; text-align: end; }
+  .print-parties {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    background: #f7f7f5;
+    border: 1px solid #ddd;
+    font-size: 9.5pt;
+  }
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+    font-size: 10.5pt;
+    font-variant-numeric: tabular-nums;
+  }
+  .print-table th, .print-table td {
+    border: 1px solid #ccc;
+    padding: 8px 10px;
+    text-align: start;
+  }
+  .print-table th:last-child, .print-table td:last-child {
+    text-align: end;
+    font-weight: 600;
+  }
+  .print-table tr.is-total td {
+    background: #eef5f1;
+    font-weight: 700;
+    color: #1d5c43;
+  }
+  html[dir="rtl"] .print-meta,
+  html[dir="rtl"] .print-table th:last-child,
+  html[dir="rtl"] .print-table td:last-child {
+    text-align: left;
+  }
+  .print-disclaimer {
+    margin: 10px 0 0;
+    font-size: 8.5pt;
+    color: #555;
+    border-top: 1px solid #ddd;
+    padding-top: 8px;
+    line-height: 1.45;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">sa-rett-vat</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">Saudi RETT 5% &amp; VAT 15%</strong>
+          <span class="region-badge" data-text="regionBadge">KSA · SA</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; ZATCA Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <div id="reviewBanner" class="review-banner" role="status" hidden>
+      <svg class="banner-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none"/></svg>
+      <span id="reviewBannerText"></span>
+    </div>
+
+    <div class="mode-tabs" role="tablist" aria-label="Tax mode">
+      <button id="modeRett" type="button" class="mode-tab" data-mode="rett" role="tab" aria-selected="true" data-text="modeRett">RETT 5% (Real Estate)</button>
+      <button id="modeVat" type="button" class="mode-tab" data-mode="vat" role="tab" aria-selected="false" data-text="modeVat">VAT 15% (Invoice)</button>
+    </div>
+
+    <div class="workspace">
+      <section id="heroCard" class="card hero-card" aria-live="polite">
+        <div class="hero-head">
+          <span id="heroLabel" class="label">Total Payable (Price + RETT)</span>
+          <span id="statusPill" class="status-pill">5% Standard RETT</span>
+        </div>
+        <div class="hero-metric">
+          <output id="heroOutput" dir="ltr">0.00 SAR</output>
+        </div>
+        <div id="heroSub" class="sub-metric" dir="auto"></div>
+
+        <div id="breakdownGrid" class="breakdown-grid">
+          <div class="bd-cell">
+            <span id="bdLabel1">Property Price</span>
+            <strong id="bdVal1" class="num" dir="ltr">0.00 SAR</strong>
+          </div>
+          <div class="bd-cell">
+            <span id="bdLabel2">First Home Exempt</span>
+            <strong id="bdVal2" class="num" dir="ltr">0.00 SAR</strong>
+          </div>
+          <div class="bd-cell">
+            <span id="bdLabel3">RETT (5%)</span>
+            <strong id="bdVal3" class="num accent-text" dir="ltr">0.00 SAR</strong>
+          </div>
+          <div class="bd-cell">
+            <span id="bdLabel4">Total Payable</span>
+            <strong id="bdVal4" class="num" dir="ltr">0.00 SAR</strong>
+          </div>
+        </div>
+
+        <div class="ratio-bar" aria-hidden="true">
+          <div id="barBase" class="bar-seg bar-base"></div>
+          <div id="barExempt" class="bar-seg bar-exempt"></div>
+          <div id="barTax" class="bar-seg bar-tax"></div>
+        </div>
+
+        <p id="compareHint" class="compare-hint"></p>
+
+        <div class="hero-actions">
+          <button id="share" type="button" class="btn-primary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.9l7.6-4.4M8.2 13.1l7.6 4.4"/></svg>
+            <span data-text="share">Share</span>
+          </button>
+          <button id="copySummary" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+            <span data-text="printA4">Print A4</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="mobile-subtabs" role="tablist" aria-label="View sections">
+        <button id="tabInputs" type="button" class="subtab-btn" role="tab" aria-selected="true" data-subtab="inputs" data-text="tabInputs">Calculator</button>
+        <button id="tabBreakdown" type="button" class="subtab-btn" role="tab" aria-selected="false" data-subtab="breakdown" data-text="tabBreakdown">Details &amp; A4</button>
+      </div>
+
+      <section id="inputsPanel" class="card controls-card is-active" aria-labelledby="tabInputs">
+        <div class="field">
+          <label id="amountLabel" for="amountInput" class="label">Property Price (SAR)</label>
+          <div class="stepper">
+            <button id="amountDown" type="button" class="step-btn" dir="ltr" aria-label="-50k">−50K</button>
+            <div class="input-box" dir="ltr">
+              <input id="amountInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="1,500,000">
+              <span class="unit-tag" dir="ltr">SAR</span>
+            </div>
+            <button id="amountUp" type="button" class="step-btn" dir="ltr" aria-label="+50k">+50K</button>
+          </div>
+          <div id="presetRow" class="preset-row" role="group" aria-label="Quick amounts">
+            <button type="button" class="preset-btn" data-preset="0" dir="ltr">500K</button>
+            <button type="button" class="preset-btn" data-preset="1" dir="ltr">1M</button>
+            <button type="button" class="preset-btn" data-preset="2" dir="ltr">1.5M</button>
+            <button type="button" class="preset-btn" data-preset="3" dir="ltr">2.5M</button>
+            <button type="button" class="preset-btn" data-preset="4" dir="ltr">5M</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="dirLabel">Calculation Direction</span>
+          <div class="dir-row" role="group">
+            <button id="dirBtnExcl" type="button" class="dir-btn" data-dir="excl" aria-pressed="true">Price → +5% RETT</button>
+            <button id="dirBtnIncl" type="button" class="dir-btn" data-dir="incl" aria-pressed="false">Budget → Max Price</button>
+          </div>
+        </div>
+
+        <div id="rettGroup" class="field">
+          <button id="firstHomeToggle" type="button" class="relief-toggle" aria-pressed="false">
+            <svg class="check-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="M7.5 12.5l3 3 6-6.5"/></svg>
+            <span class="toggle-text">
+              <strong data-text="firstHomeLabel">Saudi Citizen First Home Exemption (up to SAR 1,000,000)</strong>
+              <small data-text="firstHomeHint">0% RETT on the first SAR 1,000,000; 5% applies only to the excess.</small>
+            </span>
+          </button>
+        </div>
+
+        <div id="vatGroup" class="field" hidden>
+          <span class="label" data-text="vatRateLabel">VAT Rate</span>
+          <div class="rate-grid" role="group">
+            <button id="vatRate15" type="button" class="seg-btn" data-vat="15" aria-pressed="true">
+              <strong data-text="vat15Title">15%</strong>
+              <small data-text="vat15Sub">Standard KSA</small>
+            </button>
+            <button id="vatRate0" type="button" class="seg-btn" data-vat="0" aria-pressed="false">
+              <strong data-text="vat0Title">0%</strong>
+              <small data-text="vat0Sub">Zero-rated / Export</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="utility-row">
+          <button id="sampleBtn" type="button" class="btn-ghost" data-text="loadSample">Load Sample</button>
+          <button id="resetBtn" type="button" class="btn-ghost-danger" data-text="reset">Reset</button>
+        </div>
+      </section>
+
+      <section id="breakdownPanel" class="card details-card" aria-labelledby="tabBreakdown">
+        <details id="docDetails" class="doc-details">
+          <summary data-text="docDetailsSummary">Optional A4 Print Reference (Seller / Buyer / Deed or Invoice No.)</summary>
+          <div class="doc-grid">
+            <label class="doc-field">
+              <span data-text="docSellerLabel">Seller / Taxpayer</span>
+              <input id="docSeller" type="text" size="1" autocomplete="off">
+            </label>
+            <label class="doc-field">
+              <span data-text="docBuyerLabel">Buyer / Client</span>
+              <input id="docBuyer" type="text" size="1" autocomplete="off">
+            </label>
+            <label class="doc-field">
+              <span data-text="docRefLabel">Deed / Invoice No.</span>
+              <input id="docRef" type="text" size="1" autocomplete="off" dir="ltr">
+            </label>
+            <label class="doc-field">
+              <span data-text="docVatNoLabel">ZATCA VAT No. (15 digits)</span>
+              <input id="docVatNo" type="text" size="1" autocomplete="off" inputmode="numeric" dir="ltr">
+            </label>
+          </div>
+        </details>
+
+        <div class="rule-brief">
+          <strong data-text="rulesHeading">Saudi Arabia (ZATCA) 2025–2026 Tax Rules</strong>
+          <p id="ruleBriefText" class="muted"></p>
+        </div>
+      </section>
+    </div>
+
+    <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+
+    <section id="printSheet" class="print-sheet" hidden aria-label="A4 Tax Summary">
+      <div class="print-head">
+        <div>
+          <h1 data-text="printTitle">Saudi Arabia Tax Calculation Summary</h1>
+          <p data-text="printSubtitle">ZATCA Reference · Real Estate Transaction Tax (RETT 5%) &amp; VAT (15%)</p>
+        </div>
+        <div class="print-meta" dir="ltr">
+          <div><strong data-text="printDateLabel">Generated</strong>: <span id="printDate"></span></div>
+          <div><strong data-text="printBasisLabel">Authority &amp; Year</strong>: <span id="printBasis"></span></div>
+        </div>
+      </div>
+      <div id="printParties" class="print-parties" hidden></div>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th data-text="printRowItem">Component</th>
+            <th data-text="printRowAmount" dir="ltr">Amount (SAR)</th>
+          </tr>
+        </thead>
+        <tbody id="printRows"></tbody>
+      </table>
+      <p class="print-disclaimer" data-text="regionNotice"></p>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; ZATCA Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Saudi Arabia (ZATCA) 2025–2026 Tax Rules</h3>
+      <p data-text="rulesRettNote"></p>
+      <p data-text="rulesVatNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <p data-text="fixedVersion"></p>
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -139,16 +1120,105 @@ SOFTWARE.</pre></details>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 <script>
 const RELEASE = 'v001';
 </script>
 <script>
 'use strict';
 
+// (A)-class Saudi Arabia region-locked app: bilingual UI [ar, en].
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
 const messages = {
   "en": {
     "name": "English",
+    "appTitle": "Saudi RETT 5% & VAT 15%",
+    "regionBadge": "KSA · SA",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & ZATCA Rules",
+    "close": "Close",
+    "modeRett": "RETT 5% (Real Estate)",
+    "modeVat": "VAT 15% (Invoice)",
+    "tabInputs": "Calculator",
+    "tabBreakdown": "Details & A4",
+    "heroRettExcl": "Total Payable (Price + RETT)",
+    "heroRettIncl": "Max Property Price (Before RETT)",
+    "heroVatExcl": "Total Incl. VAT",
+    "heroVatIncl": "Pre-tax Subtotal (Excl. VAT)",
+    "pillRettStd": "5% Standard RETT",
+    "pillRettFirstHome": "5% RETT · First Home Exempt ≤ 1M",
+    "pillVat15": "15% Standard VAT",
+    "pillVat0": "0% Zero-Rated Supply",
+    "heroSubRett": "RETT (5%): {rett} · Effective: {eff}",
+    "heroSubVat": "VAT ({rate}): {vat} · Share of total: {share}",
+    "bdPrice": "Property Price",
+    "bdExempt": "First Home Exempt",
+    "bdTaxable": "Taxable Base",
+    "bdRett": "RETT (5%)",
+    "bdTotalPayable": "Total Payable",
+    "bdPreTax": "Pre-tax",
+    "bdVat": "VAT ({rate})",
+    "bdTotal": "Total Incl. VAT",
+    "bdTaxShare": "Tax Share",
+    "compareExemptOn": "First-home exemption saves {savings} vs standard 5% RETT ({std}).",
+    "compareExemptOff": "Eligible Saudi first-home buyers save {savings} (RETT drops from {std} to {exempt}).",
+    "compareExemptZero": "Property is within the SAR 1,000,000 first-home cap — 0.00 SAR RETT if eligible.",
+    "compareVatNote": "Real estate sales in KSA are VAT-exempt (5% RETT applies); brokerage fees & commercial invoices carry 15% VAT.",
+    "amountLabelRettExcl": "Property Price (SAR)",
+    "amountLabelRettIncl": "Total Budget Incl. RETT (SAR)",
+    "amountLabelVatExcl": "Pre-tax Amount (SAR)",
+    "amountLabelVatIncl": "Total Invoice Amount Incl. VAT (SAR)",
+    "dirLabel": "Calculation Direction",
+    "dirRettExcl": "Price → +5% RETT",
+    "dirRettIncl": "Budget → Max Price",
+    "dirVatExcl": "Excl. → Incl. (+VAT)",
+    "dirVatIncl": "Incl. → Excl. (Extract)",
+    "firstHomeLabel": "Saudi Citizen First Home Exemption (up to SAR 1,000,000)",
+    "firstHomeHint": "0% RETT on the first SAR 1,000,000; 5% applies only to the excess.",
+    "vatRateLabel": "VAT Rate",
+    "vat15Title": "15%",
+    "vat15Sub": "Standard KSA",
+    "vat0Title": "0%",
+    "vat0Sub": "Zero-rated / Export",
+    "docDetailsSummary": "Optional A4 Print Reference (Seller / Buyer / Deed or Invoice No.)",
+    "docSellerLabel": "Seller / Taxpayer",
+    "docBuyerLabel": "Buyer / Client",
+    "docRefLabel": "Deed / Invoice No.",
+    "docVatNoLabel": "ZATCA VAT No. (15 digits)",
+    "loadSample": "Load Sample",
+    "reset": "Reset",
+    "share": "Share",
+    "copySummary": "Copy",
+    "printA4": "Print A4",
+    "sampleLoaded": "Sample Saudi transaction loaded.",
+    "resetDone": "Amount reset to zero.",
+    "undo": "Undo",
+    "restored": "Previous values restored.",
+    "copied": "Tax summary copied.",
+    "copyFailed": "Copy failed. Please copy from screen.",
+    "shareCopied": "Calculation link & summary copied.",
+    "shareFailed": "Unable to share or copy.",
+    "reviewWarning": "Notice: The annual ZATCA tax review date ({due}) has passed. Calculations remain open for reference; please verify current statutory rates on zatca.gov.sa.",
+    "disclaimerShort": "Local estimate only · Not official tax or legal advice · ZATCA KSA 2025–2026 rules.",
+    "printTitle": "Saudi Arabia Tax Calculation Summary",
+    "printSubtitle": "ZATCA Reference · Real Estate Transaction Tax (RETT 5%) & VAT (15%)",
+    "printModeLabel": "Tax Type",
+    "printDateLabel": "Generated",
+    "printBasisLabel": "Authority & Year",
+    "printRowItem": "Component",
+    "printRowAmount": "Amount (SAR)",
+    "rulesHeading": "Saudi Arabia (ZATCA) 2025–2026 Tax Rules",
+    "rulesRettNote": "Real Estate Transaction Tax (RETT) is 5% of the gross property value on real estate transfers in Saudi Arabia (ZATCA RETT Law, Royal Decree M/84). Qualifying Saudi citizens purchasing their first home receive an exemption on the first SAR 1,000,000 of property value; 5% applies only to the amount exceeding SAR 1,000,000.",
+    "rulesVatNote": "Standard Value Added Tax (VAT) in Saudi Arabia is 15% on taxable goods, services, commercial leases, and real estate brokerage commissions. Real estate sales subject to RETT are exempt from VAT. Zero-rated (0%) supplies apply to qualifying exports and specified categories.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for Saudi Arabia (SA / ZATCA) RETT 5% and VAT 15% estimates. All calculations run 100% locally in integer halalas on your device for informational reference only and do not constitute official legal, tax, or accounting advice. Verify official filings and exemptions at zatca.gov.sa.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
     "pastTitle": "Version history",
     "pastCurrent": "Current version",
     "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
@@ -158,10 +1228,6 @@ const messages = {
     "pastLoading": "Loading…",
     "pastEmpty": "No earlier versions available.",
     "pastUnavailable": "Connect to the internet and reopen version history to retry.",
-    "language": "Language",
-    "auto": "Automatic",
-    "help": "Help",
-    "close": "Close",
     "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
@@ -171,416 +1237,99 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
     "feedback": "Report issue / suggestion / wish",
-    "moreApps": "More apps by TaiOne ↗",
-    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
-    "share": "Share",
-    "shareCopied": "Link copied.",
-    "shareFailed": "Unable to share or copy the link.",
-    "clear": "Clear",
     "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
-  },
-  "zh-TW": {
-    "name": "繁體中文",
-    "pastTitle": "歷史版本",
-    "pastCurrent": "目前版本",
-    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
-    "openPast": "開啟",
-    "savePast": "下載",
-    "pastAll": "顯示全部版本",
-    "pastLoading": "載入中…",
-    "pastEmpty": "目前沒有可用的舊版。",
-    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
-    "language": "語言",
-    "auto": "自動偵測",
-    "help": "使用說明",
-    "close": "關閉",
-    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
-    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
-    "download": "下載離線版 HTML",
-    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
-    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
-    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
-    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
-    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
-    "feedback": "回報問題／建議／敲碗",
-    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "share": "分享",
-    "shareCopied": "已複製連結。",
-    "shareFailed": "無法分享或複製連結。",
-    "clear": "清除",
-    "checkUpdate": "檢查更新並安裝",
-    "checking": "檢查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
-  },
-  "zh-CN": {
-    "name": "简体中文",
-    "pastTitle": "历史版本",
-    "pastCurrent": "当前版本",
-    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
-    "openPast": "打开",
-    "savePast": "下载",
-    "pastAll": "显示全部版本",
-    "pastLoading": "正在加载…",
-    "pastEmpty": "暂无可用的旧版。",
-    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
-    "language": "语言",
-    "auto": "自动检测",
-    "help": "使用说明",
-    "close": "关闭",
-    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
-    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
-    "download": "下载离线版 HTML",
-    "browserUpdates": "浏览器每次打开时自动检查并更新。",
-    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
-    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
-    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
-    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
-    "feedback": "反馈问题／建议／许愿",
-    "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "share": "分享",
-    "shareCopied": "已复制链接。",
-    "shareFailed": "无法分享或复制链接。",
-    "clear": "清除",
-    "checkUpdate": "检查更新并安装",
-    "checking": "检查中…",
-    "latest": "已是最新版。",
-    "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
-  },
-  "ja": {
-    "name": "日本語",
-    "pastTitle": "バージョン履歴",
-    "pastCurrent": "現在のバージョン",
-    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
-    "openPast": "開く",
-    "savePast": "ダウンロード",
-    "pastAll": "すべてのバージョンを表示",
-    "pastLoading": "読み込み中…",
-    "pastEmpty": "利用できる旧版はありません。",
-    "pastUnavailable": "接続を確認して履歴を開き直してください。",
-    "language": "言語",
-    "auto": "自動",
-    "help": "使い方",
-    "close": "閉じる",
-    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
-    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
-    "download": "オフライン版 HTML を保存",
-    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
-    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
-    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
-    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
-    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
-    "feedback": "不具合報告・ご提案・リクエスト",
-    "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsAria": "TaiOne の他のアプリを見る（新しいタブで開きます）",
-    "share": "共有",
-    "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクを共有またはコピーできませんでした。",
-    "clear": "クリア",
-    "checkUpdate": "更新を確認してインストール",
-    "checking": "確認中…",
-    "latest": "最新のバージョンです。",
-    "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
-  },
-  "ko": {
-    "name": "한국어",
-    "pastTitle": "버전 기록",
-    "pastCurrent": "현재 버전",
-    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
-    "openPast": "열기",
-    "savePast": "다운로드",
-    "pastAll": "모든 버전 표시",
-    "pastLoading": "불러오는 중…",
-    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
-    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
-    "language": "언어",
-    "auto": "자동",
-    "help": "도움말",
-    "close": "닫기",
-    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
-    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
-    "download": "오프라인 HTML 다운로드",
-    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
-    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
-    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
-    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
-    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
-    "feedback": "문제 신고 / 제안 / 새 앱 요청",
-    "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "share": "공유",
-    "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 공유하거나 복사할 수 없습니다.",
-    "clear": "초기화",
-    "checkUpdate": "업데이트 확인 및 설치",
-    "checking": "확인 중…",
-    "latest": "최신 버전입니다.",
-    "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
-  },
-  "es": {
-    "name": "Español",
-    "pastTitle": "Historial de versiones",
-    "pastCurrent": "Versión actual",
-    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
-    "openPast": "Abrir",
-    "savePast": "Descargar",
-    "pastAll": "Ver todas las versiones",
-    "pastLoading": "Cargando…",
-    "pastEmpty": "No hay versiones anteriores disponibles.",
-    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ayuda",
-    "close": "Cerrar",
-    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
-    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
-    "download": "Descargar HTML sin conexión",
-    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
-    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
-    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
-    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
-    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
-    "feedback": "Reportar problema / sugerencia / idea",
-    "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsAria": "Más apps de TaiOne (se abre en una nueva pestaña)",
-    "share": "Compartir",
-    "shareCopied": "Enlace copiado.",
-    "shareFailed": "No se pudo compartir ni copiar el enlace.",
-    "clear": "Borrar",
-    "checkUpdate": "Buscar e instalar actualizaciones",
-    "checking": "Buscando…",
-    "latest": "Ya tienes la última versión.",
-    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
-  },
-  "pt": {
-    "name": "Português",
-    "pastTitle": "Histórico de versões",
-    "pastCurrent": "Versão atual",
-    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
-    "openPast": "Abrir",
-    "savePast": "Baixar",
-    "pastAll": "Ver todas as versões",
-    "pastLoading": "Carregando…",
-    "pastEmpty": "Não há versões anteriores disponíveis.",
-    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
-    "language": "Idioma",
-    "auto": "Automático",
-    "help": "Ajuda",
-    "close": "Fechar",
-    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
-    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
-    "download": "Baixar HTML para uso offline",
-    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
-    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
-    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
-    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
-    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
-    "feedback": "Relatar problema / sugestão / ideia",
-    "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsAria": "Mais apps de TaiOne (abre em uma nova aba)",
-    "share": "Compartilhar",
-    "shareCopied": "Link copiado.",
-    "shareFailed": "Não foi possível compartilhar ou copiar o link.",
-    "clear": "Limpar",
-    "checkUpdate": "Verificar e instalar atualizações",
-    "checking": "Verificando…",
-    "latest": "Você já tem a versão mais recente.",
-    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
-  },
-  "fr": {
-    "name": "Français",
-    "pastTitle": "Historique des versions",
-    "pastCurrent": "Version actuelle",
-    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
-    "openPast": "Ouvrir",
-    "savePast": "Télécharger",
-    "pastAll": "Voir toutes les versions",
-    "pastLoading": "Chargement…",
-    "pastEmpty": "Aucune version antérieure disponible.",
-    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
-    "language": "Langue",
-    "auto": "Automatique",
-    "help": "Aide",
-    "close": "Fermer",
-    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
-    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
-    "download": "Télécharger le fichier HTML hors ligne",
-    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
-    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
-    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
-    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
-    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
-    "feedback": "Signaler un bug / suggestion / idée",
-    "moreApps": "Plus d’apps de TaiOne ↗",
-    "moreAppsAria": "Plus d’apps de TaiOne (s’ouvre dans un nouvel onglet)",
-    "share": "Partager",
-    "shareCopied": "Lien copié.",
-    "shareFailed": "Impossible de partager ou de copier le lien.",
-    "clear": "Effacer",
-    "checkUpdate": "Rechercher et installer les mises à jour",
-    "checking": "Vérification…",
-    "latest": "La version est à jour.",
-    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
-  },
-  "de": {
-    "name": "Deutsch",
-    "pastTitle": "Versionsverlauf",
-    "pastCurrent": "Aktuelle Version",
-    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
-    "openPast": "Öffnen",
-    "savePast": "Herunterladen",
-    "pastAll": "Alle Versionen anzeigen",
-    "pastLoading": "Wird geladen…",
-    "pastEmpty": "Keine älteren Versionen verfügbar.",
-    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
-    "language": "Sprache",
-    "auto": "Automatisch",
-    "help": "Hilfe",
-    "close": "Schließen",
-    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
-    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
-    "download": "HTML für die Offline-Nutzung laden",
-    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
-    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
-    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
-    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
-    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
-    "feedback": "Problem melden / Vorschlag / Wunsch",
-    "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsAria": "Weitere Apps von TaiOne (öffnet in einem neuen Tab)",
-    "share": "Teilen",
-    "shareCopied": "Link kopiert.",
-    "shareFailed": "Link konnte nicht geteilt oder kopiert werden.",
-    "clear": "Löschen",
-    "checkUpdate": "Updates suchen und installieren",
-    "checking": "Suche läuft…",
-    "latest": "Die Version ist aktuell.",
-    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
-  },
-  "it": {
-    "name": "Italiano",
-    "pastTitle": "Cronologia versioni",
-    "pastCurrent": "Versione attuale",
-    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
-    "openPast": "Apri",
-    "savePast": "Scarica",
-    "pastAll": "Mostra tutte le versioni",
-    "pastLoading": "Caricamento…",
-    "pastEmpty": "Nessuna versione precedente disponibile.",
-    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
-    "language": "Lingua",
-    "auto": "Automatica",
-    "help": "Guida",
-    "close": "Chiudi",
-    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
-    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
-    "download": "Scarica HTML per l’uso offline",
-    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
-    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
-    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
-    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
-    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
-    "feedback": "Segnala problema / suggerimento / idea",
-    "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsAria": "Altre app di TaiOne (si apre in una nuova scheda)",
-    "share": "Condividi",
-    "shareCopied": "Link copiato.",
-    "shareFailed": "Impossibile condividere o copiare il link.",
-    "clear": "Azzera",
-    "checkUpdate": "Cerca e installa aggiornamenti",
-    "checking": "Verifica in corso…",
-    "latest": "Hai già la versione più recente.",
-    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
-  },
-  "ru": {
-    "name": "Русский",
-    "pastTitle": "История версий",
-    "pastCurrent": "Текущая версия",
-    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
-    "openPast": "Открыть",
-    "savePast": "Скачать",
-    "pastAll": "Все версии",
-    "pastLoading": "Загрузка…",
-    "pastEmpty": "Нет доступных предыдущих версий.",
-    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
-    "language": "Язык",
-    "auto": "Автоматически",
-    "help": "Справка",
-    "close": "Закрыть",
-    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
-    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
-    "download": "Скачать HTML для работы офлайн",
-    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
-    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
-    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
-    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
-    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
-    "feedback": "Сообщить о проблеме / идея / пожелание",
-    "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsAria": "Другие приложения TaiOne (откроется в новой вкладке)",
-    "share": "Поделиться",
-    "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Не удалось поделиться или скопировать ссылку.",
-    "clear": "Сброс",
-    "checkUpdate": "Проверить и установить обновления",
-    "checking": "Проверка…",
-    "latest": "У вас последняя версия.",
-    "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
-  },
-  "tr": {
-    "name": "Türkçe",
-    "pastTitle": "Sürüm geçmişi",
-    "pastCurrent": "Geçerli sürüm",
-    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
-    "openPast": "Aç",
-    "savePast": "İndir",
-    "pastAll": "Tüm sürümleri göster",
-    "pastLoading": "Yükleniyor…",
-    "pastEmpty": "Önceki sürüm yok.",
-    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
-    "language": "Dil",
-    "auto": "Otomatik",
-    "help": "Yardım",
-    "close": "Kapat",
-    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
-    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
-    "download": "Çevrimdışı HTML dosyasını indir",
-    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
-    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
-    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
-    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
-    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
-    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
-    "moreApps": "TaiOne’un diğer uygulamaları ↗",
-    "moreAppsAria": "TaiOne’un diğer uygulamaları (yeni sekmede açılır)",
-    "share": "Paylaş",
-    "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bağlantı paylaşılamadı veya kopyalanamadı.",
-    "clear": "Sıfırla",
-    "checkUpdate": "Güncellemeleri denetle ve yükle",
-    "checking": "Kontrol ediliyor…",
-    "latest": "Sürüm güncel.",
-    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryRettTemplate": "Saudi RETT 5% Summary ({dir})\nProperty Price: {price}\nFirst Home Exempt: {exempt}\nTaxable Base: {taxable}\nRETT (5%): {rett}\nTotal Payable: {total}",
+    "summaryVatTemplate": "Saudi VAT {rate}% Summary ({dir})\nPre-tax: {preTax}\nVAT ({rate}%): {vat}\nTotal Incl. VAT: {total}"
   },
   "ar": {
     "name": "العربية",
+    "appTitle": "ضريبة العقار والقيمة المضافة",
+    "regionBadge": "السعودية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة وقواعد الزكاة والضريبة",
+    "close": "إغلاق",
+    "modeRett": "التصرفات العقارية 5%",
+    "modeVat": "القيمة المضافة 15%",
+    "tabInputs": "الحاسبة",
+    "tabBreakdown": "التفاصيل و A4",
+    "heroRettExcl": "الإجمالي المستحق (العقار + الضريبة)",
+    "heroRettIncl": "أقصى سعر عقار (قبل الضريبة)",
+    "heroVatExcl": "الإجمالي شامل الضريبة",
+    "heroVatIncl": "المبلغ الأساسي (غير شامل الضريبة)",
+    "pillRettStd": "ضريبة تصرفات عقارية 5%",
+    "pillRettFirstHome": "5% · إعفاء المسكن الأول ≤ مليون",
+    "pillVat15": "ضريبة قيمة مضافة قياسية 15%",
+    "pillVat0": "توريد خاضع لنسبة الصفر 0%",
+    "heroSubRett": "الضريبة (\u20665%\u2069): {rett} · النسبة الفعلية: {eff}",
+    "heroSubVat": "الضريبة ({rate}): {vat} · نسبة الضريبة: {share}",
+    "bdPrice": "قيمة العقار",
+    "bdExempt": "إعفاء المسكن الأول",
+    "bdTaxable": "الوعاء الخاضع",
+    "bdRett": "الضريبة (\u20665%\u2069)",
+    "bdTotalPayable": "الإجمالي المستحق",
+    "bdPreTax": "قبل الضريبة",
+    "bdVat": "الضريبة ({rate})",
+    "bdTotal": "شامل الضريبة",
+    "bdTaxShare": "حصة الضريبة",
+    "compareExemptOn": "إعفاء المسكن الأول يوفّر {savings} مقارنة بالضريبة القياسية ({std}).",
+    "compareExemptOff": "إعفاء المسكن الأول للمواطن يوفّر {savings} (تنخفض الضريبة من {std} إلى {exempt}).",
+    "compareExemptZero": "قيمة العقار ضمن حد مليون ريال للمسكن الأول — الضريبة 0.00 ر.س عند الاستحقاق.",
+    "compareVatNote": "مبيعات العقار في السعودية معفاة من القيمة المضافة وتخضع لـ 5% تصرفات عقارية؛ السعي العقاري والفواتير تخضع لـ 15%.",
+    "amountLabelRettExcl": "قيمة العقار (ريال سعودي)",
+    "amountLabelRettIncl": "الميزانية الإجمالية شاملة الضريبة (ر.س)",
+    "amountLabelVatExcl": "المبلغ قبل الضريبة (ريال سعودي)",
+    "amountLabelVatIncl": "إجمالي الفاتورة شامل الضريبة (ر.س)",
+    "dirLabel": "اتجاه الحساب",
+    "dirRettExcl": "السعر ← \u2066+5%\u2069 ضريبة",
+    "dirRettIncl": "الميزانية ← أقصى سعر",
+    "dirVatExcl": "غير شامل ← شامل (\u2066+15%\u2069)",
+    "dirVatIncl": "شامل ← استخراج الأساسي",
+    "firstHomeLabel": "إعفاء المسكن الأول للمواطن السعودي (حتى 1,000,000 ر.س)",
+    "firstHomeHint": "0% على أول مليون ريال من قيمة المسكن الأول؛ وتُحسب 5% على ما زاد فقط.",
+    "vatRateLabel": "نسبة ضريبة القيمة المضافة",
+    "vat15Title": "15%",
+    "vat15Sub": "النسبة القياسية",
+    "vat0Title": "0%",
+    "vat0Sub": "نسبة صفرية / تصدير",
+    "docDetailsSummary": "بيانات مرجعية اختيارية لطباعة A4 (البائع / المشتري / الصك أو الفاتورة)",
+    "docSellerLabel": "البائع / المكلّف",
+    "docBuyerLabel": "المشتري / العميل",
+    "docRefLabel": "رقم الصك / الفاتورة",
+    "docVatNoLabel": "الرقم الضريبي (15 رقمًا)",
+    "loadSample": "مثال تجريبي",
+    "reset": "تصفير",
+    "share": "مشاركة",
+    "copySummary": "نسخ",
+    "printA4": "طباعة A4",
+    "sampleLoaded": "تم تحميل مثال معاملة سعودية.",
+    "resetDone": "تم تصفير المبلغ.",
+    "undo": "تراجع",
+    "restored": "تمت استعادة القيم السابقة.",
+    "copied": "تم نسخ ملخص الضريبة.",
+    "copyFailed": "تعذّر النسخ. يمكنك النسخ من الشاشة.",
+    "shareCopied": "تم نسخ رابط وملخص الحساب.",
+    "shareFailed": "تعذّرت المشاركة أو النسخ.",
+    "reviewWarning": "تنبيه: تجاوز التاريخ موعد المراجعة السنوية ({due}). الحاسبة مفتوحة للاسترشاد؛ يرجى التحقق من أحدث الأنظمة عبر zatca.gov.sa.",
+    "disclaimerShort": "تقدير محلي للاسترشاد فقط · ليس استشارة ضريبية أو قانونية رسمية · أنظمة الزكاة والضريبة والجمارك 2025–2026.",
+    "printTitle": "ملخص احتساب الضريبة — المملكة العربية السعودية",
+    "printSubtitle": "مرجع هيئة الزكاة والضريبة والجمارك · التصرفات العقارية 5% والقيمة المضافة 15%",
+    "printModeLabel": "نوع الضريبة",
+    "printDateLabel": "تاريخ الإصدار",
+    "printBasisLabel": "الجهة والسنة الضريبية",
+    "printRowItem": "البند",
+    "printRowAmount": "المبلغ (ر.س / SAR)",
+    "rulesHeading": "القواعد الضريبية في السعودية (ZATCA) 2025–2026",
+    "rulesRettNote": "تُفرض ضريبة التصرفات العقارية بنسبة 5% من إجمالي قيمة التصرف العقاري في المملكة (نظام ضريبة التصرفات العقارية). يُعفى المواطن السعودي في مسكنه الأول حتى 1,000,000 ريال سعودي من قيمة العقار، وتُطبَّق الـ 5% على المبلغ الزائد فقط.",
+    "rulesVatNote": "تبلغ ضريبة القيمة المضافة القياسية 15% على السلع والخدمات الخاضعة والإيجارات التجارية وعمولات الوساطة العقارية (السعي). تُعفى مبيعات العقار الخاضعة للتصرفات العقارية من القيمة المضافة، بينما تخضع الصادرات المؤهلة لنسبة 0%.",
+    "regionHeading": "النطاق الجغرافي وإخلاء المسؤولية",
+    "regionNotice": "مخصّصة حصريًا لحساب ضريبة التصرفات العقارية (5%) وضريبة القيمة المضافة (15%) في المملكة العربية السعودية (ZATCA). تتم الحسابات محليًا بالكامل بالهللة للاسترشاد فقط ولا تُعد استشارة ضريبية أو قانونية أو محاسبية رسمية. راجع الإقرارات والإعفاءات عبر zatca.gov.sa.",
+    "moreApps": "المزيد من تطبيقات TaiOne ↗",
+    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
     "pastTitle": "سجل الإصدارات",
     "pastCurrent": "الإصدار الحالي",
     "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
@@ -590,10 +1339,6 @@ const messages = {
     "pastLoading": "جارٍ التحميل…",
     "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
     "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
-    "language": "اللغة",
-    "auto": "تلقائي",
-    "help": "المساعدة",
-    "close": "إغلاق",
     "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
     "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
     "download": "تنزيل ملف HTML للعمل دون اتصال",
@@ -603,208 +1348,19 @@ const messages = {
     "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
     "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
-    "moreApps": "المزيد من تطبيقات TaiOne ↗",
-    "moreAppsAria": "المزيد من تطبيقات TaiOne (يُفتح في علامة تبويب جديدة)",
-    "share": "مشاركة",
-    "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "تعذّرت مشاركة الرابط أو نسخه.",
-    "clear": "مسح",
     "checkUpdate": "التحقق من التحديثات وتثبيتها",
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
-  },
-  "hi": {
-    "name": "हिन्दी",
-    "pastTitle": "संस्करण इतिहास",
-    "pastCurrent": "मौजूदा संस्करण",
-    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
-    "openPast": "खोलें",
-    "savePast": "डाउनलोड करें",
-    "pastAll": "सभी संस्करण दिखाएँ",
-    "pastLoading": "लोड हो रहा है…",
-    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
-    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
-    "language": "भाषा",
-    "auto": "स्वचालित",
-    "help": "सहायता",
-    "close": "बंद करें",
-    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
-    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
-    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
-    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
-    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
-    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
-    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
-    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
-    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
-    "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsAria": "TaiOne के अन्य ऐप (नए टैब में खुलेगा)",
-    "share": "शेयर करें",
-    "shareCopied": "लिंक कॉपी किया गया।",
-    "shareFailed": "लिंक शेयर या कॉपी नहीं किया जा सका।",
-    "clear": "रीसेट",
-    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
-    "checking": "जाँच जारी है…",
-    "latest": "आपके पास नवीनतम संस्करण है।",
-    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
-  },
-  "bn": {
-    "name": "বাংলা",
-    "pastTitle": "সংস্করণের ইতিহাস",
-    "pastCurrent": "বর্তমান সংস্করণ",
-    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
-    "openPast": "খুলুন",
-    "savePast": "ডাউনলোড",
-    "pastAll": "সব সংস্করণ দেখুন",
-    "pastLoading": "লোড হচ্ছে…",
-    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
-    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
-    "language": "ভাষা",
-    "auto": "স্বয়ংক্রিয়",
-    "help": "সহায়তা",
-    "close": "বন্ধ করুন",
-    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
-    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
-    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
-    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
-    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
-    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
-    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
-    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
-    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
-    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
-    "moreAppsAria": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাবে খুলবে)",
-    "share": "শেয়ার করুন",
-    "shareCopied": "লিঙ্ক কপি হয়েছে।",
-    "shareFailed": "লিঙ্ক শেয়ার বা কপি করা যায়নি।",
-    "clear": "মুছুন",
-    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
-    "checking": "যাচাই চলছে…",
-    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
-    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
-  },
-  "id": {
-    "name": "Bahasa Indonesia",
-    "pastTitle": "Riwayat versi",
-    "pastCurrent": "Versi saat ini",
-    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
-    "openPast": "Buka",
-    "savePast": "Unduh",
-    "pastAll": "Tampilkan semua versi",
-    "pastLoading": "Memuat…",
-    "pastEmpty": "Belum ada versi sebelumnya.",
-    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
-    "language": "Bahasa",
-    "auto": "Otomatis",
-    "help": "Bantuan",
-    "close": "Tutup",
-    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
-    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
-    "download": "Unduh HTML untuk penggunaan offline",
-    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
-    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
-    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
-    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
-    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
-    "feedback": "Laporkan masalah / saran / ide aplikasi",
-    "moreApps": "Aplikasi TaiOne lainnya ↗",
-    "moreAppsAria": "Aplikasi TaiOne lainnya (terbuka di tab baru)",
-    "share": "Bagikan",
-    "shareCopied": "Tautan disalin.",
-    "shareFailed": "Tidak dapat membagikan atau menyalin tautan.",
-    "clear": "Hapus",
-    "checkUpdate": "Periksa dan instal pembaruan",
-    "checking": "Memeriksa…",
-    "latest": "Versi sudah terbaru.",
-    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
-  },
-  "vi": {
-    "name": "Tiếng Việt",
-    "pastTitle": "Lịch sử phiên bản",
-    "pastCurrent": "Phiên bản hiện tại",
-    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
-    "openPast": "Mở",
-    "savePast": "Tải xuống",
-    "pastAll": "Hiện tất cả phiên bản",
-    "pastLoading": "Đang tải…",
-    "pastEmpty": "Chưa có phiên bản cũ.",
-    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
-    "language": "Ngôn ngữ",
-    "auto": "Tự động",
-    "help": "Hướng dẫn",
-    "close": "Đóng",
-    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
-    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
-    "download": "Tải tệp HTML dùng ngoại tuyến",
-    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
-    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
-    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
-    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
-    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
-    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
-    "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
-    "share": "Chia sẻ",
-    "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Không thể chia sẻ hoặc sao chép liên kết.",
-    "clear": "Xóa",
-    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
-    "checking": "Đang kiểm tra…",
-    "latest": "Bạn đang dùng phiên bản mới nhất.",
-    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
-  },
-  "th": {
-    "name": "ไทย",
-    "pastTitle": "ประวัติเวอร์ชัน",
-    "pastCurrent": "เวอร์ชันปัจจุบัน",
-    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
-    "openPast": "เปิด",
-    "savePast": "ดาวน์โหลด",
-    "pastAll": "แสดงทุกเวอร์ชัน",
-    "pastLoading": "กำลังโหลด…",
-    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
-    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
-    "language": "ภาษา",
-    "auto": "อัตโนมัติ",
-    "help": "วิธีใช้",
-    "close": "ปิด",
-    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
-    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
-    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
-    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
-    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
-    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
-    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
-    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
-    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
-    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
-    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
-    "share": "แชร์",
-    "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
-    "clear": "ล้าง",
-    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
-    "checking": "กำลังตรวจสอบ…",
-    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
-    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "summaryRettTemplate": "ملخص ضريبة التصرفات العقارية 5% ({dir})\nقيمة العقار: {price}\nإعفاء المسكن الأول: {exempt}\nالوعاء الخاضع: {taxable}\nالضريبة (5%): {rett}\nالإجمالي المستحق: {total}",
+    "summaryVatTemplate": "ملخص ضريبة القيمة المضافة {rate}% ({dir})\nقبل الضريبة: {preTax}\nالضريبة ({rate}%): {vat}\nالإجمالي شامل الضريبة: {total}"
   }
 };
 
 function matchLanguage(tag) {
   if (!tag) return;
-  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
-  if (base === 'zh') {
-    if (parts.includes('hant')) return 'zh-TW';
-    if (parts.includes('hans')) return 'zh-CN';
-    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
-  }
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
   if (Object.hasOwn(messages, base)) return base;
 }
 
@@ -818,42 +1374,645 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+// Saudi Arabia ZATCA Real Estate Transaction Tax (RETT 5%, with Saudi citizen First Home
+// SAR 1,000,000 exemption) & Standard VAT (15% / 0%) inclusive/exclusive calculator.
+// All monetary amounts are computed in integer halalas (1 SAR = 100 halalas) for zero rounding drift.
+
+const LAW_META = Object.freeze({
+  region: 'SA',
+  taxYear: '2025-2026',
+  effectiveFrom: '2025-04-09',
+  reviewDue: '2027-01-01',
+  authority: 'ZATCA (Zakat, Tax and Customs Authority)',
+  officialUrl: 'https://zatca.gov.sa'
+});
+
+const HALALAS_PER_SAR = 100;
+const MAX_SAR = 1_000_000_000;
+const MAX_HALALAS = MAX_SAR * HALALAS_PER_SAR;
+const FIRST_HOME_EXEMPT_SAR = 1_000_000;
+const FIRST_HOME_EXEMPT_HALALAS = FIRST_HOME_EXEMPT_SAR * HALALAS_PER_SAR;
+const RETT_RATE_PCT = 5;
+const VAT_RATES = Object.freeze([15, 0]);
+
+function parseIsoDateUtc(isoDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || '').trim());
+  if (!m) return NaN;
+  const year = Number(m[1]);
+  const month = Number(m[2]) - 1;
+  const day = Number(m[3]);
+  return Date.UTC(year, month, day);
+}
+
+function isLawReviewDue(now = new Date()) {
+  const dueMs = parseIsoDateUtc(LAW_META.reviewDue);
+  if (!Number.isFinite(dueMs)) return false;
+  const d = now instanceof Date ? now : new Date(now);
+  if (Number.isNaN(d.getTime())) return false;
+  const todayMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return todayMs > dueMs;
+}
+
+function clampHalalas(val, fallback = 0) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(MAX_HALALAS, Math.max(0, Math.round(n)));
+}
+
+function sarToHalalas(sarInput, fallbackHalalas = 0) {
+  if (sarInput === '' || sarInput === null || sarInput === undefined) return 0;
+  const cleaned = String(sarInput)
+    .replace(/[\u0660-\u0669]/g, ch => String(ch.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, ch => String(ch.charCodeAt(0) - 0x06F0))
+    .replace(/[,\s\u066C]/g, '')
+    .replace(/\u066B/g, '.');
+  const n = Number(cleaned);
+  if (!Number.isFinite(n)) return fallbackHalalas;
+  return clampHalalas(Math.round(n * HALALAS_PER_SAR), fallbackHalalas);
+}
+
+function halalasToSarNumber(halalas) {
+  return clampHalalas(halalas, 0) / HALALAS_PER_SAR;
+}
+
+function formatSar(halalas, options = {}) {
+  const h = clampHalalas(halalas, 0);
+  const sar = h / HALALAS_PER_SAR;
+  const minFrac = options.decimals ?? (h % 100 === 0 && options.trimZeroDecimals ? 0 : 2);
+  const formatted = sar.toLocaleString('en-US', {
+    minimumFractionDigits: minFrac,
+    maximumFractionDigits: 2
+  });
+  return options.withUnit === false ? formatted : `${formatted} SAR`;
+}
+
+function calculateRett(amountHalalas, dir = 'excl', firstHomeExempt = false) {
+  const input = clampHalalas(amountHalalas, 0);
+  const direction = dir === 'incl' ? 'incl' : 'excl';
+  const isFirstHome = Boolean(firstHomeExempt);
+
+  let propertyPrice = 0;
+  let exemptPortion = 0;
+  let taxableBase = 0;
+  let rett = 0;
+  let total = 0;
+
+  if (direction === 'excl') {
+    propertyPrice = input;
+    exemptPortion = isFirstHome ? Math.min(propertyPrice, FIRST_HOME_EXEMPT_HALALAS) : 0;
+    taxableBase = propertyPrice - exemptPortion;
+    rett = Math.round((taxableBase * RETT_RATE_PCT) / 100);
+    total = propertyPrice + rett;
+  } else {
+    total = input;
+    if (!isFirstHome) {
+      propertyPrice = Math.round(total / (1 + RETT_RATE_PCT / 100));
+      rett = total - propertyPrice;
+      exemptPortion = 0;
+      taxableBase = propertyPrice;
+    } else if (total <= FIRST_HOME_EXEMPT_HALALAS) {
+      propertyPrice = total;
+      rett = 0;
+      exemptPortion = propertyPrice;
+      taxableBase = 0;
+    } else {
+      const excessTotal = total - FIRST_HOME_EXEMPT_HALALAS;
+      taxableBase = Math.round(excessTotal / (1 + RETT_RATE_PCT / 100));
+      propertyPrice = FIRST_HOME_EXEMPT_HALALAS + taxableBase;
+      rett = total - propertyPrice;
+      exemptPortion = FIRST_HOME_EXEMPT_HALALAS;
+    }
+  }
+
+  const standardRettAtPrice = Math.round((propertyPrice * RETT_RATE_PCT) / 100);
+  const exemptRettAtPrice = Math.round(
+    (Math.max(0, propertyPrice - FIRST_HOME_EXEMPT_HALALAS) * RETT_RATE_PCT) / 100
+  );
+  const firstHomeSavings = Math.max(0, standardRettAtPrice - exemptRettAtPrice);
+  const effectiveRatePct = propertyPrice > 0 ? (rett / propertyPrice) * 100 : 0;
+
+  return {
+    direction,
+    firstHomeExempt: isFirstHome,
+    ratePct: RETT_RATE_PCT,
+    propertyPrice,
+    exemptPortion,
+    taxableBase,
+    rett,
+    total,
+    effectiveRatePct,
+    standardRettAtPrice,
+    exemptRettAtPrice,
+    firstHomeSavings
+  };
+}
+
+function calculateVat(amountHalalas, rateInput = 15, dir = 'excl') {
+  const input = clampHalalas(amountHalalas, 0);
+  const ratePct = Number(rateInput) === 0 ? 0 : 15;
+  const direction = dir === 'incl' ? 'incl' : 'excl';
+
+  let preTax = 0;
+  let vat = 0;
+  let total = 0;
+
+  if (direction === 'excl') {
+    preTax = input;
+    vat = Math.round((preTax * ratePct) / 100);
+    total = preTax + vat;
+  } else {
+    total = input;
+    preTax = ratePct === 0 ? total : Math.round(total / (1 + ratePct / 100));
+    vat = total - preTax;
+  }
+
+  const vatSharePct = total > 0 ? (vat / total) * 100 : 0;
+
+  return {
+    direction,
+    ratePct,
+    preTax,
+    vat,
+    total,
+    vatSharePct
+  };
+}
+
+function normalizeState(input = {}) {
+  const mode = input.mode === 'vat' ? 'vat' : 'rett';
+  const rettAmount = clampHalalas(input.rettAmount ?? 150_000_000, 150_000_000);
+  const vatAmount = clampHalalas(input.vatAmount ?? 1_000_000, 1_000_000);
+  const rettDir = input.rettDir === 'incl' ? 'incl' : 'excl';
+  const vatDir = input.vatDir === 'incl' ? 'incl' : 'excl';
+  const firstHome = Boolean(input.firstHome);
+  const vatRate = Number(input.vatRate) === 0 ? 0 : 15;
+  return { mode, rettAmount, vatAmount, rettDir, vatDir, firstHome, vatRate };
+}
+
+function encodeShareHash(state) {
+  const s = normalizeState(state);
+  const params = new URLSearchParams();
+  params.set('m', s.mode);
+  params.set('a', String(s.mode === 'rett' ? s.rettAmount : s.vatAmount));
+  params.set('d', s.mode === 'rett' ? s.rettDir : s.vatDir);
+  if (s.mode === 'rett') params.set('fh', s.firstHome ? '1' : '0');
+  else params.set('r', String(s.vatRate));
+  return '#' + params.toString();
+}
+
+function decodeShareHash(hashStr) {
+  if (!hashStr || typeof hashStr !== 'string') return null;
+  const raw = hashStr.startsWith('#') ? hashStr.slice(1) : hashStr;
+  if (!raw || !raw.includes('=')) return null;
+  const params = new URLSearchParams(raw);
+  const m = params.get('m');
+  if (m !== 'rett' && m !== 'vat') return null;
+  const a = clampHalalas(Number(params.get('a')), m === 'rett' ? 150_000_000 : 1_000_000);
+  const d = params.get('d') === 'incl' ? 'incl' : 'excl';
+  if (m === 'rett') {
+    return {
+      mode: 'rett',
+      rettAmount: a,
+      rettDir: d,
+      firstHome: params.get('fh') === '1'
+    };
+  }
+  return {
+    mode: 'vat',
+    vatAmount: a,
+    vatDir: d,
+    vatRate: params.get('r') === '0' ? 0 : 15
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    LAW_META,
+    HALALAS_PER_SAR,
+    MAX_SAR,
+    MAX_HALALAS,
+    FIRST_HOME_EXEMPT_SAR,
+    FIRST_HOME_EXEMPT_HALALAS,
+    RETT_RATE_PCT,
+    VAT_RATES,
+    parseIsoDateUtc,
+    isLawReviewDue,
+    clampHalalas,
+    sarToHalalas,
+    halalasToSarNumber,
+    formatSar,
+    calculateRett,
+    calculateVat,
+    normalizeState,
+    encodeShareHash,
+    decodeShareHash
+  };
+}
+</script>
+<script>
+'use strict';
+
 const el = id => document.getElementById(id);
-const storageKey = 'sa-rett-vat.language';
+const LANG_KEY = 'sa-rett-vat.language';
+const STATE_KEY = 'sa-rett-vat.state';
+
+const RETT_PRESETS = [
+  { halalas: 50_000_000, label: '500K' },
+  { halalas: 100_000_000, label: '1M' },
+  { halalas: 150_000_000, label: '1.5M' },
+  { halalas: 250_000_000, label: '2.5M' },
+  { halalas: 500_000_000, label: '5M' }
+];
+
+const VAT_PRESETS = [
+  { halalas: 50_000, label: '500' },
+  { halalas: 100_000, label: '1K' },
+  { halalas: 500_000, label: '5K' },
+  { halalas: 1_000_000, label: '10K' },
+  { halalas: 5_000_000, label: '50K' }
+];
+
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
 let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
+let undoHandler = null;
+let activeSubtab = 'inputs';
+
+function showToast(message, undoFn = null, durationMs = 2600) {
+  if (!toast || !toastText) return;
   clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
+  toastText.textContent = String(message ?? '');
+  undoHandler = typeof undoFn === 'function' ? undoFn : null;
+  if (undoBtn) undoBtn.hidden = !undoHandler;
   if (typeof toast.showPopover === 'function') {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
     try { toast.showPopover(); } catch {}
   }
   toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
+  toastTimer = setTimeout(hideToast, undoHandler ? 4200 : durationMs);
 }
+
+function hideToast() {
+  clearTimeout(toastTimer);
+  undoHandler = null;
+  if (undoBtn) undoBtn.hidden = true;
+  if (!toast) return;
+  toast.classList.remove('show');
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+}
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    const fn = undoHandler;
+    hideToast();
+    if (fn) fn();
+  };
+}
+
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function fmtIso(val) {
+  return '\u2066' + String(val) + '\u2069';
+}
+
+function fmtMsg(template, vars = {}) {
+  let out = String(template || '');
+  for (const [k, v] of Object.entries(vars)) {
+    out = out.replaceAll('{' + k + '}', String(v));
+  }
+  return out;
+}
+
+function loadInitialState() {
+  let saved = {};
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    if (raw) saved = JSON.parse(raw);
+  } catch {}
+  const fromHash = decodeShareHash(location.hash);
+  return normalizeState({ ...saved, ...(fromHash || {}) });
+}
+
+let state = loadInitialState();
+
+function persistState() {
+  try {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+function activeAmount() {
+  return state.mode === 'rett' ? state.rettAmount : state.vatAmount;
+}
+
+function setActiveAmount(halalas) {
+  const clamped = clampHalalas(halalas, 0);
+  if (state.mode === 'rett') state.rettAmount = clamped;
+  else state.vatAmount = clamped;
+}
+
+function formatInputFromHalalas(halalas) {
+  return formatSar(halalas, { withUnit: false, trimZeroDecimals: true });
+}
+
+function syncInputBox() {
+  const input = el('amountInput');
+  if (!input) return;
+  input.value = formatInputFromHalalas(activeAmount());
+}
+
+function renderPresets() {
+  const presets = state.mode === 'rett' ? RETT_PRESETS : VAT_PRESETS;
+  const current = activeAmount();
+  const buttons = document.querySelectorAll('#presetRow .preset-btn');
+  buttons.forEach((btn, idx) => {
+    const item = presets[idx];
+    if (!item) return;
+    btn.textContent = item.label;
+    btn.dataset.halalas = String(item.halalas);
+    btn.classList.toggle('is-current', current === item.halalas);
+  });
+}
+
+function renderPrintRows(rows, totalIdx) {
+  const tbody = el('printRows');
+  if (!tbody) return;
+  tbody.replaceChildren();
+  rows.forEach(([label, amountStr], idx) => {
+    const tr = document.createElement('tr');
+    if (idx === totalIdx) tr.className = 'is-total';
+    const tdLabel = document.createElement('td');
+    tdLabel.textContent = label;
+    const tdVal = document.createElement('td');
+    tdVal.setAttribute('dir', 'ltr');
+    tdVal.textContent = amountStr;
+    tr.append(tdLabel, tdVal);
+    tbody.append(tr);
+  });
+
+  const partiesBox = el('printParties');
+  if (partiesBox) {
+    const t = messages[currentLang()];
+    const fields = [
+      [t.docSellerLabel, el('docSeller')?.value?.trim()],
+      [t.docBuyerLabel, el('docBuyer')?.value?.trim()],
+      [t.docRefLabel, el('docRef')?.value?.trim()],
+      [t.docVatNoLabel, el('docVatNo')?.value?.trim()]
+    ].filter(([, val]) => Boolean(val));
+    partiesBox.replaceChildren();
+    partiesBox.hidden = fields.length === 0;
+    for (const [k, v] of fields) {
+      const item = document.createElement('div');
+      const strong = document.createElement('strong');
+      strong.textContent = k + ': ';
+      const span = document.createElement('span');
+      span.textContent = v;
+      item.append(strong, span);
+      partiesBox.append(item);
+    }
+  }
+
+  const dateEl = el('printDate');
+  if (dateEl) dateEl.textContent = new Date().toISOString().slice(0, 10);
+  const basisEl = el('printBasis');
+  if (basisEl) basisEl.textContent = `${LAW_META.authority} · ${LAW_META.taxYear}`;
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const isRett = state.mode === 'rett';
+
+  el('modeRett').setAttribute('aria-selected', String(isRett));
+  el('modeVat').setAttribute('aria-selected', String(!isRett));
+  el('rettGroup').hidden = !isRett;
+  el('vatGroup').hidden = isRett;
+
+  // Annual review banner (R130)
+  const reviewBanner = el('reviewBanner');
+  const reviewText = el('reviewBannerText');
+  const duePassed = isLawReviewDue();
+  if (reviewBanner && reviewText) {
+    reviewBanner.hidden = !duePassed;
+    if (duePassed) {
+      reviewText.textContent = fmtMsg(t.reviewWarning, { due: LAW_META.reviewDue });
+    }
+  }
+
+  // Stepper & direction labels
+  const downBtn = el('amountDown');
+  const upBtn = el('amountUp');
+  if (isRett) {
+    downBtn.textContent = '−50K';
+    downBtn.setAttribute('aria-label', '-50,000 SAR');
+    upBtn.textContent = '+50K';
+    upBtn.setAttribute('aria-label', '+50,000 SAR');
+    el('amountLabel').textContent = state.rettDir === 'incl' ? t.amountLabelRettIncl : t.amountLabelRettExcl;
+    el('dirBtnExcl').textContent = t.dirRettExcl;
+    el('dirBtnIncl').textContent = t.dirRettIncl;
+    el('dirBtnExcl').setAttribute('aria-pressed', String(state.rettDir === 'excl'));
+    el('dirBtnIncl').setAttribute('aria-pressed', String(state.rettDir === 'incl'));
+    el('firstHomeToggle').setAttribute('aria-pressed', String(state.firstHome));
+    el('ruleBriefText').textContent = t.rulesRettNote;
+  } else {
+    downBtn.textContent = '−100';
+    downBtn.setAttribute('aria-label', '-100 SAR');
+    upBtn.textContent = '+100';
+    upBtn.setAttribute('aria-label', '+100 SAR');
+    el('amountLabel').textContent = state.vatDir === 'incl' ? t.amountLabelVatIncl : t.amountLabelVatExcl;
+    el('dirBtnExcl').textContent = t.dirVatExcl;
+    el('dirBtnIncl').textContent = t.dirVatIncl;
+    el('dirBtnExcl').setAttribute('aria-pressed', String(state.vatDir === 'excl'));
+    el('dirBtnIncl').setAttribute('aria-pressed', String(state.vatDir === 'incl'));
+    el('vatRate15').setAttribute('aria-pressed', String(state.vatRate === 15));
+    el('vatRate0').setAttribute('aria-pressed', String(state.vatRate === 0));
+    el('ruleBriefText').textContent = t.rulesVatNote;
+  }
+
+  renderPresets();
+
+  const statusPill = el('statusPill');
+  const compareHint = el('compareHint');
+  const barBase = el('barBase');
+  const barExempt = el('barExempt');
+  const barTax = el('barTax');
+
+  if (isRett) {
+    const res = calculateRett(state.rettAmount, state.rettDir, state.firstHome);
+    el('heroLabel').textContent = res.direction === 'incl' ? t.heroRettIncl : t.heroRettExcl;
+    statusPill.textContent = res.firstHomeExempt ? t.pillRettFirstHome : t.pillRettStd;
+    statusPill.classList.toggle('is-exempt', res.firstHomeExempt);
+    el('heroOutput').textContent = formatSar(res.direction === 'incl' ? res.propertyPrice : res.total);
+    el('heroSub').textContent = fmtMsg(t.heroSubRett, {
+      rett: fmtIso(formatSar(res.rett)),
+      eff: fmtIso(res.effectiveRatePct.toFixed(2) + '%')
+    });
+
+    el('bdLabel1').textContent = t.bdPrice;
+    el('bdVal1').textContent = formatSar(res.propertyPrice);
+    el('bdLabel2').textContent = res.firstHomeExempt ? t.bdExempt : t.bdTaxable;
+    el('bdVal2').textContent = formatSar(res.firstHomeExempt ? res.exemptPortion : res.taxableBase);
+    el('bdLabel3').textContent = t.bdRett;
+    el('bdVal3').textContent = formatSar(res.rett);
+    el('bdLabel4').textContent = t.bdTotalPayable;
+    el('bdVal4').textContent = formatSar(res.total);
+
+    if (res.total > 0) {
+      const exemptW = (res.exemptPortion / res.total) * 100;
+      const taxW = (res.rett / res.total) * 100;
+      const baseW = Math.max(0, 100 - exemptW - taxW);
+      barBase.style.width = baseW.toFixed(2) + '%';
+      barExempt.style.width = exemptW.toFixed(2) + '%';
+      barTax.style.width = taxW.toFixed(2) + '%';
+    } else {
+      barBase.style.width = '100%';
+      barExempt.style.width = '0%';
+      barTax.style.width = '0%';
+    }
+
+    if (res.propertyPrice <= FIRST_HOME_EXEMPT_HALALAS && res.propertyPrice > 0) {
+      compareHint.textContent = t.compareExemptZero;
+    } else if (res.firstHomeExempt) {
+      compareHint.textContent = fmtMsg(t.compareExemptOn, {
+        savings: fmtIso(formatSar(res.firstHomeSavings)),
+        std: fmtIso(formatSar(res.standardRettAtPrice))
+      });
+    } else {
+      compareHint.textContent = fmtMsg(t.compareExemptOff, {
+        savings: fmtIso(formatSar(res.firstHomeSavings)),
+        std: fmtIso(formatSar(res.standardRettAtPrice)),
+        exempt: fmtIso(formatSar(res.exemptRettAtPrice))
+      });
+    }
+
+    renderPrintRows([
+      [t.bdPrice, formatSar(res.propertyPrice)],
+      [t.bdExempt, formatSar(res.exemptPortion)],
+      [t.bdTaxable, formatSar(res.taxableBase)],
+      [t.bdRett, formatSar(res.rett)],
+      [t.bdTotalPayable, formatSar(res.total)]
+    ], 4);
+  } else {
+    const res = calculateVat(state.vatAmount, state.vatRate, state.vatDir);
+    el('heroLabel').textContent = res.direction === 'incl' ? t.heroVatIncl : t.heroVatExcl;
+    statusPill.textContent = res.ratePct === 0 ? t.pillVat0 : t.pillVat15;
+    statusPill.classList.remove('is-exempt');
+    el('heroOutput').textContent = formatSar(res.direction === 'incl' ? res.preTax : res.total);
+    el('heroSub').textContent = fmtMsg(t.heroSubVat, {
+      rate: fmtIso(res.ratePct + '%'),
+      vat: fmtIso(formatSar(res.vat)),
+      share: fmtIso(res.vatSharePct.toFixed(2) + '%')
+    });
+
+    el('bdLabel1').textContent = t.bdPreTax;
+    el('bdVal1').textContent = formatSar(res.preTax);
+    el('bdLabel2').textContent = fmtMsg(t.bdVat, { rate: fmtIso(res.ratePct + '%') });
+    el('bdVal2').textContent = formatSar(res.vat);
+    el('bdLabel3').textContent = t.bdTotal;
+    el('bdVal3').textContent = formatSar(res.total);
+    el('bdLabel4').textContent = t.bdTaxShare;
+    el('bdVal4').textContent = res.vatSharePct.toFixed(2) + '%';
+
+    if (res.total > 0) {
+      const taxW = (res.vat / res.total) * 100;
+      const baseW = Math.max(0, 100 - taxW);
+      barBase.style.width = baseW.toFixed(2) + '%';
+      barExempt.style.width = '0%';
+      barTax.style.width = taxW.toFixed(2) + '%';
+    } else {
+      barBase.style.width = '100%';
+      barExempt.style.width = '0%';
+      barTax.style.width = '0%';
+    }
+
+    compareHint.textContent = t.compareVatNote;
+
+    renderPrintRows([
+      [t.bdPreTax, formatSar(res.preTax)],
+      [fmtMsg(t.bdVat, { rate: fmtIso(res.ratePct + '%') }), formatSar(res.vat)],
+      [t.bdTotal, formatSar(res.total)]
+    ], 2);
+  }
+}
+
+function buildSummaryText() {
+  const t = messages[currentLang()];
+  if (state.mode === 'rett') {
+    const res = calculateRett(state.rettAmount, state.rettDir, state.firstHome);
+    return fmtMsg(t.summaryRettTemplate, {
+      dir: res.direction === 'incl' ? t.dirRettIncl : t.dirRettExcl,
+      price: formatSar(res.propertyPrice),
+      exempt: formatSar(res.exemptPortion),
+      taxable: formatSar(res.taxableBase),
+      rett: formatSar(res.rett),
+      total: formatSar(res.total)
+    });
+  }
+  const res = calculateVat(state.vatAmount, state.vatRate, state.vatDir);
+  return fmtMsg(t.summaryVatTemplate, {
+    rate: res.ratePct,
+    dir: res.direction === 'incl' ? t.dirVatIncl : t.dirVatExcl,
+    preTax: formatSar(res.preTax),
+    vat: formatSar(res.vat),
+    total: formatSar(res.total)
+  });
+}
+
+async function copyText(text, okMsg, failMsg) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+      return true;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? okMsg : failMsg);
+    return ok;
+  } catch {
+    showToast(failMsg);
+    return false;
+  }
+}
+
+function setSubtab(tab) {
+  activeSubtab = tab === 'breakdown' ? 'breakdown' : 'inputs';
+  el('tabInputs').setAttribute('aria-selected', String(activeSubtab === 'inputs'));
+  el('tabBreakdown').setAttribute('aria-selected', String(activeSubtab === 'breakdown'));
+  el('inputsPanel').classList.toggle('is-active', activeSubtab === 'inputs');
+  el('breakdownPanel').classList.toggle('is-active', activeSubtab === 'breakdown');
+}
 
 function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
   document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   const moreApps = el('moreApps');
   if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
@@ -863,70 +2022,198 @@ function translate() {
     const params = new URLSearchParams({ app: 'sa-rett-vat', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  render();
 }
+
 language.onchange = () => {
   choice = matchLanguage(language.value);
   try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
+    if (choice) localStorage.setItem(LANG_KEY, choice);
+    else localStorage.removeItem(LANG_KEY);
   } catch {}
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+    history.replaceState(null, '', url);
   }
   translate();
 };
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+
+window.addEventListener('languagechange', () => {
+  if (!choice) translate();
+});
+
 el('help').onclick = () => dialog.showModal();
-const shareBtn = el('share');
-if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
-  shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
-    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
-      } catch {}
-    }
-    try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
+
+// Mode switching
+el('modeRett').onclick = () => {
+  if (state.mode === 'rett') return;
+  state.mode = 'rett';
+  persistState();
+  syncInputBox();
+  render();
+};
+
+el('modeVat').onclick = () => {
+  if (state.mode === 'vat') return;
+  state.mode = 'vat';
+  persistState();
+  syncInputBox();
+  render();
+};
+
+// Mobile sub-tabs
+el('tabInputs').onclick = () => setSubtab('inputs');
+el('tabBreakdown').onclick = () => setSubtab('breakdown');
+
+// Amount editing
+const amountInput = el('amountInput');
+amountInput.oninput = () => {
+  setActiveAmount(sarToHalalas(amountInput.value, activeAmount()));
+  persistState();
+  render();
+};
+amountInput.onblur = () => {
+  syncInputBox();
+};
+
+el('amountDown').onclick = () => {
+  const step = state.mode === 'rett' ? 5_000_000 : 10_000;
+  setActiveAmount(activeAmount() - step);
+  persistState();
+  syncInputBox();
+  render();
+};
+
+el('amountUp').onclick = () => {
+  const step = state.mode === 'rett' ? 5_000_000 : 10_000;
+  setActiveAmount(activeAmount() + step);
+  persistState();
+  syncInputBox();
+  render();
+};
+
+for (const btn of document.querySelectorAll('#presetRow .preset-btn')) {
+  btn.onclick = () => {
+    const halalas = Number(btn.dataset.halalas);
+    if (!Number.isFinite(halalas)) return;
+    setActiveAmount(halalas);
+    persistState();
+    syncInputBox();
+    render();
   };
 }
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+// Direction toggles
+el('dirBtnExcl').onclick = () => {
+  if (state.mode === 'rett') state.rettDir = 'excl';
+  else state.vatDir = 'excl';
+  persistState();
+  render();
+};
+
+el('dirBtnIncl').onclick = () => {
+  if (state.mode === 'rett') state.rettDir = 'incl';
+  else state.vatDir = 'incl';
+  persistState();
+  render();
+};
+
+// First home exemption toggle
+el('firstHomeToggle').onclick = () => {
+  state.firstHome = !state.firstHome;
+  persistState();
+  render();
+};
+
+// VAT rate buttons
+for (const btn of document.querySelectorAll('#vatGroup .seg-btn')) {
+  btn.onclick = () => {
+    state.vatRate = Number(btn.dataset.vat) === 0 ? 0 : 15;
+    persistState();
+    render();
+  };
+}
+
+// Optional A4 fields update print table live
+for (const id of ['docSeller', 'docBuyer', 'docRef', 'docVatNo']) {
+  const node = el(id);
+  if (node) node.oninput = () => render();
+}
+
+// Load sample & Reset with Undo
+el('sampleBtn').onclick = () => {
+  const t = messages[currentLang()];
+  const prev = { ...state };
+  if (state.mode === 'rett') {
+    state.rettAmount = 185_000_000; // SAR 1,850,000 residential villa
+    state.rettDir = 'excl';
+    state.firstHome = true;
+  } else {
+    state.vatAmount = 2_500_000; // SAR 25,000 commercial invoice
+    state.vatDir = 'excl';
+    state.vatRate = 15;
+  }
+  persistState();
+  syncInputBox();
+  render();
+  showToast(t.sampleLoaded, () => {
+    state = prev;
+    persistState();
+    syncInputBox();
+    render();
+    showToast(messages[currentLang()].restored);
+  });
+};
+
+el('resetBtn').onclick = () => {
+  const t = messages[currentLang()];
+  const prev = { ...state };
+  setActiveAmount(0);
+  if (state.mode === 'rett') state.firstHome = false;
+  persistState();
+  syncInputBox();
+  render();
+  showToast(t.resetDone, () => {
+    state = prev;
+    persistState();
+    syncInputBox();
+    render();
+    showToast(messages[currentLang()].restored);
+  });
+};
+
+// Share, Copy, Print
+el('share').onclick = async () => {
+  const t = messages[currentLang()];
+  const hash = encodeShareHash(state);
+  const base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+  const shareUrl = base ? base + hash : '';
+  const summary = buildSummaryText();
+  const payloadText = shareUrl ? `${summary}\n${shareUrl}` : summary;
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share(shareUrl ? { title: document.title, text: summary, url: shareUrl } : { title: document.title, text: summary });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  await copyText(payloadText, t.shareCopied, t.shareFailed);
+};
+
+el('copySummary').onclick = () => {
+  const t = messages[currentLang()];
+  copyText(buildSummaryText(), t.copied, t.copyFailed);
+};
+
+el('printBtn').onclick = () => {
+  render();
+  if (typeof window.print === 'function') window.print();
+};
+
+syncInputBox();
+translate();
 </script>
 </body>
 </html>

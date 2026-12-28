@@ -1,41 +1,50 @@
 # sa-rett-vat 接手紀錄
 
-## 施工前查核與適用條件
+## 專案狀態總覽
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+- **專案名稱**：Saudi RETT 5% & VAT 15%（`sa-rett-vat`）
+- **地區分類**：**(A) 類硬法規地區限定**，`data-region="SA"`（Saudi Arabia / ZATCA）
+- **目前版本**：`v001 · Beta`（`version.js` = `v001`）
+- **發布狀態**：已完成本機開發、硬防線驗證與評審團 2.1 驗收並乾淨本機提交；**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 directory-queue**。
+- **獨立唯讀評審團 2.1 分數**：**93 / 100**（零 P0、零 P1；已額外修繕評審團建議之 3 項 P2：Arabic RTL 主數字與明細／A4 列印對齊、RTL 百分比 `%` Bidi 隔離、`Details & A4` 分頁標籤與 `<summary>` 44px 熱區，並完成雙端複驗）。
 
-## 預覽編號
+## 法規常數與自動化驗證結果
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
+- **`LAW_META`**（`calc.js`）：
+  - `region`: `'SA'`
+  - `taxYear`: `'2025-2026'`
+  - `effectiveFrom`: `'2025-04-09'`
+  - `reviewDue`: `'2027-01-01'`
+  - `authority`: `'ZATCA (Zakat, Tax and Customs Authority)'`
+  - `officialUrl`: `'https://zatca.gov.sa'`
+- **自動化檢查（最終版全綠）**：
+  - `node tools/prepare-preview.mjs` → `Preview v001`
+  - `node --test tools/verify.mjs` → **20/20 通過**（含 `LAW_META`、`Date.UTC` 跨年度邏輯、整數 halala 零尾差正反抽稅、阿拉伯印度數字解析、雙語 `[ar, en]`、`offline.html` 白名單、18 語 `directory-names.json`、SW 一致性）
+  - `node ../webapp-kit/tools/stability-lint.mjs sa-rett-vat --strict` → **0 error(s), 0 warn(s)**
+  - `node ../webapp-kit/tools/stability-smoke.mjs sa-rett-vat` → **8/8 gates PASS**
+- **雙端實機無頭 Edge 截圖實測**：
+  - 桌機 `1280×800`（EN）：頂列 `44px`，`shRatio = 1.00`，雙欄一屏收盡，0 水平溢位
+  - 手機 `390×844`（EN）：頂列 `44px`（≤ 56px），`shRatio = 1.22`，0 水平溢位
+  - 手機 `390×844`（AR `?lang=ar`）：`dir="rtl"`，頂列 `44px` 單行不截斷，`shRatio = 1.23`，數字與 `%` 可讀且右對齊，0 水平溢位
+- **待測／未驗項目**：iOS Safari / Android Chrome 實機安裝、正式 GitHub Pages 線上驗證（待 GH 發布員建倉推送後補驗）、摘 `Beta` 轉正式版前之 18 語系 UI 補齊與 `PERSONA-QA` 黑盒驗貨。
 
-## 歷史版本
+## 公開清單 18 語系一句話自然簡介草稿（R040）
 
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
-
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /sa-rett-vat/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 sa-rett-vat 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+- `en`: Calculate Saudi Arabia 5% RETT (with SAR 1M First Home exemption) and 15% VAT invoices offline. (Saudi Arabia)
+- `zh-TW`: 沙烏地阿拉伯 5% 房地產交易稅（含首購 100 萬里亞爾免稅額）與 15% 增值稅雙向離線試算。（沙烏地阿拉伯適用）
+- `zh-CN`: 沙特阿拉伯 5% 房产交易税（含首套房 100 万里亚尔免税额）与 15% 增值税双向离线计算。（沙特阿拉伯适用）
+- `ja`: サウジアラビアの不動産取引税 5%（初回住宅 100 万 SAR 免税対応）と付加価値税 15% のオフライン試算。（サウジアラビア向け）
+- `ko`: 사우디아라비아 부동산 거래세 5%(첫 주택 100만 리얄 면세 포함) 및 부가세 15% 오프라인 계산기. (사우디아라비아 전용)
+- `es`: Calcula sin conexión el impuesto inmobiliario RETT del 5 % (exención primera vivienda 1M SAR) y el IVA del 15 % en Arabia Saudí.
+- `pt`: Calcule offline o imposto imobiliário RETT de 5% (isenção de 1M SAR para primeira casa) e o IVA de 15% da Arábia Saudita.
+- `fr`: Calculez hors ligne la taxe immobilière RETT de 5 % (exonération premier logement 1 M SAR) et la TVA de 15 % en Arabie saoudite.
+- `de`: Saudi-Arabien: 5 % Immobiliensteuer RETT (1 Mio. SAR Erstwohnsitz-Befreiung) und 15 % MwSt offline berechnen.
+- `it`: Calcola offline l’imposta immobiliare saudita RETT 5% (esenzione prima casa 1M SAR) e l’IVA al 15%.
+- `ru`: Офлайн-расчёт налога на недвижимость 5% RETT (льгота 1 млн SAR на первое жильё) и НДС 15% в Саудовской Аравии.
+- `tr`: Suudi Arabistan %5 RETT emlak vergisi (1M SAR ilk ev muafiyeti) ve %15 KDV fatura hesaplayıcı.
+- `ar`: حاسبة محلية لضريبة التصرفات العقارية 5% (مع إعفاء المسكن الأول حتى مليون ريال) وضريبة القيمة المضافة 15% في السعودية.
+- `hi`: सऊदी अरब के लिए 5% RETT प्रॉपर्टी टैक्स (10 लाख SAR प्रथम घर छूट सहित) और 15% VAT ऑफ़लाइन कैलकुलेटर।
+- `bn`: সৌদি আরবের ৫% RETT সম্পত্তি কর (১ মিলিয়ন SAR প্রথম বাড়ি ছাড়সহ) ও ১৫% VAT অফলাইন হিসাব।
+- `id`: Hitung pajak properti Saudi RETT 5% (bebas pajak rumah pertama 1 juta SAR) dan PPN 15% secara luring.
+- `vi`: Tính ngoại tuyến thuế bất động sản 5% RETT (miễn 1 triệu SAR nhà đầu tiên) và thuế VAT 15% tại Ả Rập Xê Út.
+- `th`: คำนวณภาษีอสังหาฯ RETT 5% (ลดหย่อนบ้านหลังแรก 1 ล้านริยัล) และ VAT 15% ของซาอุดีอาระเบียแบบออฟไลน์

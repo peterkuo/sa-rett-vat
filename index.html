@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="SA">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="sa-rett-vat — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Saudi Arabia ZATCA Real Estate Transaction Tax (RETT 5% with Saudi citizen First Home SAR 1,000,000 exemption) and 15% VAT inclusive/exclusive invoice calculator. 100% local and offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="sa-rett-vat">
-  <meta property="og:description" content="sa-rett-vat — a simple offline counter for phones, tablets and desktops.">
-  <title>sa-rett-vat</title>
+  <meta property="og:title" content="Saudi RETT 5% &amp; VAT 15%">
+  <meta property="og:description" content="Calculate Saudi ZATCA 5% RETT (with SAR 1M First Home exemption) and 15% VAT invoices locally and offline.">
+  <title>Saudi RETT 5% &amp; VAT 15%</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -25,28 +26,226 @@
 </head>
 <body>
   <main>
-    <header>
-      <strong dir="ltr">sa-rett-vat</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">Saudi RETT 5% &amp; VAT 15%</strong>
+          <span class="region-badge" data-text="regionBadge">KSA · SA</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <button id="help" type="button" aria-label="Help &amp; ZATCA Rules" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+
+    <div id="reviewBanner" class="review-banner" role="status" hidden>
+      <svg class="banner-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none"/></svg>
+      <span id="reviewBannerText"></span>
+    </div>
+
+    <div class="mode-tabs" role="tablist" aria-label="Tax mode">
+      <button id="modeRett" type="button" class="mode-tab" data-mode="rett" role="tab" aria-selected="true" data-text="modeRett">RETT 5% (Real Estate)</button>
+      <button id="modeVat" type="button" class="mode-tab" data-mode="vat" role="tab" aria-selected="false" data-text="modeVat">VAT 15% (Invoice)</button>
+    </div>
+
+    <div class="workspace">
+      <section id="heroCard" class="card hero-card" aria-live="polite">
+        <div class="hero-head">
+          <span id="heroLabel" class="label">Total Payable (Price + RETT)</span>
+          <span id="statusPill" class="status-pill">5% Standard RETT</span>
+        </div>
+        <div class="hero-metric">
+          <output id="heroOutput" dir="ltr">0.00 SAR</output>
+        </div>
+        <div id="heroSub" class="sub-metric" dir="auto"></div>
+
+        <div id="breakdownGrid" class="breakdown-grid">
+          <div class="bd-cell">
+            <span id="bdLabel1">Property Price</span>
+            <strong id="bdVal1" class="num" dir="ltr">0.00 SAR</strong>
+          </div>
+          <div class="bd-cell">
+            <span id="bdLabel2">First Home Exempt</span>
+            <strong id="bdVal2" class="num" dir="ltr">0.00 SAR</strong>
+          </div>
+          <div class="bd-cell">
+            <span id="bdLabel3">RETT (5%)</span>
+            <strong id="bdVal3" class="num accent-text" dir="ltr">0.00 SAR</strong>
+          </div>
+          <div class="bd-cell">
+            <span id="bdLabel4">Total Payable</span>
+            <strong id="bdVal4" class="num" dir="ltr">0.00 SAR</strong>
+          </div>
+        </div>
+
+        <div class="ratio-bar" aria-hidden="true">
+          <div id="barBase" class="bar-seg bar-base"></div>
+          <div id="barExempt" class="bar-seg bar-exempt"></div>
+          <div id="barTax" class="bar-seg bar-tax"></div>
+        </div>
+
+        <p id="compareHint" class="compare-hint"></p>
+
+        <div class="hero-actions">
+          <button id="share" type="button" class="btn-primary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.9l7.6-4.4M8.2 13.1l7.6 4.4"/></svg>
+            <span data-text="share">Share</span>
+          </button>
+          <button id="copySummary" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copy</span>
+          </button>
+          <button id="printBtn" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="4" y="9" width="16" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+            <span data-text="printA4">Print A4</span>
+          </button>
+        </div>
+      </section>
+
+      <div class="mobile-subtabs" role="tablist" aria-label="View sections">
+        <button id="tabInputs" type="button" class="subtab-btn" role="tab" aria-selected="true" data-subtab="inputs" data-text="tabInputs">Calculator</button>
+        <button id="tabBreakdown" type="button" class="subtab-btn" role="tab" aria-selected="false" data-subtab="breakdown" data-text="tabBreakdown">Details &amp; A4</button>
+      </div>
+
+      <section id="inputsPanel" class="card controls-card is-active" aria-labelledby="tabInputs">
+        <div class="field">
+          <label id="amountLabel" for="amountInput" class="label">Property Price (SAR)</label>
+          <div class="stepper">
+            <button id="amountDown" type="button" class="step-btn" dir="ltr" aria-label="-50k">−50K</button>
+            <div class="input-box" dir="ltr">
+              <input id="amountInput" type="text" inputmode="decimal" size="1" autocomplete="off" dir="ltr" value="1,500,000">
+              <span class="unit-tag" dir="ltr">SAR</span>
+            </div>
+            <button id="amountUp" type="button" class="step-btn" dir="ltr" aria-label="+50k">+50K</button>
+          </div>
+          <div id="presetRow" class="preset-row" role="group" aria-label="Quick amounts">
+            <button type="button" class="preset-btn" data-preset="0" dir="ltr">500K</button>
+            <button type="button" class="preset-btn" data-preset="1" dir="ltr">1M</button>
+            <button type="button" class="preset-btn" data-preset="2" dir="ltr">1.5M</button>
+            <button type="button" class="preset-btn" data-preset="3" dir="ltr">2.5M</button>
+            <button type="button" class="preset-btn" data-preset="4" dir="ltr">5M</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="dirLabel">Calculation Direction</span>
+          <div class="dir-row" role="group">
+            <button id="dirBtnExcl" type="button" class="dir-btn" data-dir="excl" aria-pressed="true">Price → +5% RETT</button>
+            <button id="dirBtnIncl" type="button" class="dir-btn" data-dir="incl" aria-pressed="false">Budget → Max Price</button>
+          </div>
+        </div>
+
+        <div id="rettGroup" class="field">
+          <button id="firstHomeToggle" type="button" class="relief-toggle" aria-pressed="false">
+            <svg class="check-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="tick" d="M7.5 12.5l3 3 6-6.5"/></svg>
+            <span class="toggle-text">
+              <strong data-text="firstHomeLabel">Saudi Citizen First Home Exemption (up to SAR 1,000,000)</strong>
+              <small data-text="firstHomeHint">0% RETT on the first SAR 1,000,000; 5% applies only to the excess.</small>
+            </span>
+          </button>
+        </div>
+
+        <div id="vatGroup" class="field" hidden>
+          <span class="label" data-text="vatRateLabel">VAT Rate</span>
+          <div class="rate-grid" role="group">
+            <button id="vatRate15" type="button" class="seg-btn" data-vat="15" aria-pressed="true">
+              <strong data-text="vat15Title">15%</strong>
+              <small data-text="vat15Sub">Standard KSA</small>
+            </button>
+            <button id="vatRate0" type="button" class="seg-btn" data-vat="0" aria-pressed="false">
+              <strong data-text="vat0Title">0%</strong>
+              <small data-text="vat0Sub">Zero-rated / Export</small>
+            </button>
+          </div>
+        </div>
+
+        <div class="utility-row">
+          <button id="sampleBtn" type="button" class="btn-ghost" data-text="loadSample">Load Sample</button>
+          <button id="resetBtn" type="button" class="btn-ghost-danger" data-text="reset">Reset</button>
+        </div>
+      </section>
+
+      <section id="breakdownPanel" class="card details-card" aria-labelledby="tabBreakdown">
+        <details id="docDetails" class="doc-details">
+          <summary data-text="docDetailsSummary">Optional A4 Print Reference (Seller / Buyer / Deed or Invoice No.)</summary>
+          <div class="doc-grid">
+            <label class="doc-field">
+              <span data-text="docSellerLabel">Seller / Taxpayer</span>
+              <input id="docSeller" type="text" size="1" autocomplete="off">
+            </label>
+            <label class="doc-field">
+              <span data-text="docBuyerLabel">Buyer / Client</span>
+              <input id="docBuyer" type="text" size="1" autocomplete="off">
+            </label>
+            <label class="doc-field">
+              <span data-text="docRefLabel">Deed / Invoice No.</span>
+              <input id="docRef" type="text" size="1" autocomplete="off" dir="ltr">
+            </label>
+            <label class="doc-field">
+              <span data-text="docVatNoLabel">ZATCA VAT No. (15 digits)</span>
+              <input id="docVatNo" type="text" size="1" autocomplete="off" inputmode="numeric" dir="ltr">
+            </label>
+          </div>
+        </details>
+
+        <div class="rule-brief">
+          <strong data-text="rulesHeading">Saudi Arabia (ZATCA) 2025–2026 Tax Rules</strong>
+          <p id="ruleBriefText" class="muted"></p>
+        </div>
+      </section>
+    </div>
+
+    <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+
+    <section id="printSheet" class="print-sheet" hidden aria-label="A4 Tax Summary">
+      <div class="print-head">
+        <div>
+          <h1 data-text="printTitle">Saudi Arabia Tax Calculation Summary</h1>
+          <p data-text="printSubtitle">ZATCA Reference · Real Estate Transaction Tax (RETT 5%) &amp; VAT (15%)</p>
+        </div>
+        <div class="print-meta" dir="ltr">
+          <div><strong data-text="printDateLabel">Generated</strong>: <span id="printDate"></span></div>
+          <div><strong data-text="printBasisLabel">Authority &amp; Year</strong>: <span id="printBasis"></span></div>
+        </div>
+      </div>
+      <div id="printParties" class="print-parties" hidden></div>
+      <table class="print-table">
+        <thead>
+          <tr>
+            <th data-text="printRowItem">Component</th>
+            <th data-text="printRowAmount" dir="ltr">Amount (SAR)</th>
+          </tr>
+        </thead>
+        <tbody id="printRows"></tbody>
+      </table>
+      <p class="print-disclaimer" data-text="regionNotice"></p>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
+      <h2 id="guide" data-text="help">Help &amp; ZATCA Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="lang-row">
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Saudi Arabia (ZATCA) 2025–2026 Tax Rules</h3>
+      <p data-text="rulesRettNote"></p>
+      <p data-text="rulesVatNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -68,6 +267,7 @@
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
@@ -77,6 +277,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
 </body>
 </html>

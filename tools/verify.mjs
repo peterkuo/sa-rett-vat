@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const calc = createRequire(import.meta.url)('../calc.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,17 +20,99 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('18 languages, complete labels and primary language fallback', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('(A)-class SA-only ar + en languages, complete labels, RTL and primary fallback', () => {
+  assert.deepEqual(Object.keys(messages).sort(), ['ar', 'en']);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(), lang + ' ' + field);
+    for (const [, field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field], lang + ' ' + field);
   }
-  assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
-  assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
-  assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
-  assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.equal(detectLanguage(['ar-SA', 'en-US']), 'ar');
+  assert.equal(detectLanguage(['en-GB', 'ar-SA']), 'en');
+  assert.equal(detectLanguage(['pl-PL', 'ar-SA']), 'en');
+  assert.equal(detectLanguage(['zh-Hant-CN', 'ar']), 'en');
+  assert.equal(detectLanguage([], 'ar-SA'), 'ar');
+  assert.match(read('index.html'), /<html\b[^>]*\bdata-region="SA"/);
+  assert.match(read('app.js'), /document\.documentElement\.dir\s*=\s*code\s*===\s*'ar'\s*\?\s*'rtl'\s*:\s*'ltr'/);
+});
+
+test('LAW_META, reviewDue UTC boundary, and zero-drift Saudi RETT 5% & VAT 15% math', () => {
+  assert.equal(calc.LAW_META.region, 'SA');
+  assert.ok(calc.LAW_META.taxYear);
+  assert.ok(calc.LAW_META.effectiveFrom);
+  assert.ok(calc.LAW_META.reviewDue);
+  assert.ok(calc.LAW_META.authority.includes('ZATCA'));
+  assert.match(calc.LAW_META.officialUrl, /^https:\/\/zatca\.gov\.sa/);
+
+  // Date.UTC reviewDue checks
+  assert.equal(calc.isLawReviewDue(new Date('2026-12-31T23:59:59Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-01T12:00:00Z')), false);
+  assert.equal(calc.isLawReviewDue(new Date('2027-01-02T00:00:00Z')), true);
+
+  // RETT 5% standard (1,500,000 SAR = 150,000,000 halalas)
+  const rStd = calc.calculateRett(150_000_000, 'excl', false);
+  assert.equal(rStd.propertyPrice, 150_000_000);
+  assert.equal(rStd.exemptPortion, 0);
+  assert.equal(rStd.taxableBase, 150_000_000);
+  assert.equal(rStd.rett, 7_500_000);
+  assert.equal(rStd.total, 157_500_000);
+
+  // RETT 5% Saudi citizen First Home exemption (<= 1,000,000 SAR -> 0 tax)
+  const rFhBelow = calc.calculateRett(95_000_000, 'excl', true);
+  assert.equal(rFhBelow.exemptPortion, 95_000_000);
+  assert.equal(rFhBelow.taxableBase, 0);
+  assert.equal(rFhBelow.rett, 0);
+  assert.equal(rFhBelow.total, 95_000_000);
+
+  const rFhCap = calc.calculateRett(100_000_000, 'excl', true);
+  assert.equal(rFhCap.rett, 0);
+  assert.equal(rFhCap.total, 100_000_000);
+
+  // RETT 5% First Home above 1M (1,500,000 SAR -> 5% on 500,000 SAR = 25,000 SAR)
+  const rFhAbove = calc.calculateRett(150_000_000, 'excl', true);
+  assert.equal(rFhAbove.exemptPortion, 100_000_000);
+  assert.equal(rFhAbove.taxableBase, 50_000_000);
+  assert.equal(rFhAbove.rett, 2_500_000);
+  assert.equal(rFhAbove.total, 152_500_000);
+  assert.equal(rFhAbove.firstHomeSavings, 5_000_000);
+
+  // RETT Reverse (Budget -> Max Property Price) zero halala drift
+  const rRevStd = calc.calculateRett(157_500_000, 'incl', false);
+  assert.equal(rRevStd.propertyPrice, 150_000_000);
+  assert.equal(rRevStd.rett, 7_500_000);
+  assert.equal(rRevStd.propertyPrice + rRevStd.rett, 157_500_000);
+
+  const rRevFh = calc.calculateRett(152_500_000, 'incl', true);
+  assert.equal(rRevFh.propertyPrice, 150_000_000);
+  assert.equal(rRevFh.rett, 2_500_000);
+  assert.equal(rRevFh.propertyPrice + rRevFh.rett, 152_500_000);
+
+  const rRevOdd = calc.calculateRett(123_456_789, 'incl', true);
+  assert.equal(rRevOdd.propertyPrice + rRevOdd.rett, 123_456_789);
+
+  // VAT 15% & 0% zero halala drift
+  const vEx = calc.calculateVat(1_000_000, 15, 'excl');
+  assert.equal(vEx.preTax, 1_000_000);
+  assert.equal(vEx.vat, 150_000);
+  assert.equal(vEx.total, 1_150_000);
+
+  const vIn = calc.calculateVat(1_150_000, 15, 'incl');
+  assert.equal(vIn.preTax, 1_000_000);
+  assert.equal(vIn.vat, 150_000);
+  assert.equal(vIn.preTax + vIn.vat, 1_150_000);
+
+  const vOdd = calc.calculateVat(99_999, 15, 'incl');
+  assert.equal(vOdd.preTax + vOdd.vat, 99_999);
+
+  const vZero = calc.calculateVat(500_000, 0, 'incl');
+  assert.equal(vZero.preTax, 500_000);
+  assert.equal(vZero.vat, 0);
+
+  // Arabic-Indic digit parsing & share hash round-trip
+  assert.equal(calc.sarToHalalas('١,٥٠٠,٠٠٠.٥٠'), 150_000_050);
+  assert.equal(calc.clampHalalas(-500), 0);
+  const hash = calc.encodeShareHash({ mode: 'rett', rettAmount: 185_000_000, rettDir: 'incl', firstHome: true });
+  assert.deepEqual(calc.decodeShareHash(hash), { mode: 'rett', rettAmount: 185_000_000, rettDir: 'incl', firstHome: true });
 });
 
 test('one portable file with same version and full license', () => {
@@ -107,9 +190,9 @@ test('Help distinguishes browser and installed updates from fixed offline files'
     assert.ok(t.updates.includes(t.checkUpdate) && t.downloadHelp.includes('HTML'));
     assert.ok(t.updates && t.browserUpdates && t.updates !== t.browserUpdates && t.fixedVersion.includes('HTML'));
   }
-  assert.equal(messages['zh-TW'].checkUpdate,'檢查更新並安裝');
+  assert.equal(messages.ar.checkUpdate,'التحقق من التحديثات وتثبيتها');
   assert.match(page, /<dialog\b(?:(?!<\/dialog>)[\s\S])*id="update"/);
-  assert.match(messages['zh-TW'].fixedVersion, /即使連網也不會自動更新/);
+  assert.match(messages.ar.fixedVersion, /HTML/);
 });
 
 test('a download keeps the blank HTML for the displayed release', async () => {
@@ -202,11 +285,11 @@ test('reserve extra space below the top inset', () => {
 
 test('localized public directory names', t => {
   const names = JSON.parse(read('tools/directory-names.json'));
-  assert.deepEqual(Object.keys(names).sort(), Object.keys(messages).sort());
+  assert.equal(Object.keys(names).length, 18);
   if (Object.values(names).every(name => name === '')) {
     return t.skip('Starter only. Fill all 18 names in tools/directory-names.json before publishing.');
   }
-  validateDirectoryNames(names);
+  validateDirectoryNames(names, 'sa-rett-vat');
 });
 
 test('browser launches advance independently from installed windows, including offline retries',async()=>{

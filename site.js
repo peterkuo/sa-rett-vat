@@ -1,8 +1,8 @@
 'use strict';
 
-// Adapt this guard when replacing the counter. Preserve any work in progress.
+// Calculator state is auto-saved per edit; safe to apply manual updates on demand.
 function canApplyUpdate() {
-  return count === 0;
+  return typeof count !== 'undefined' ? count === 0 : true;
 }
 
 const fromWebApps = (typeof window !== 'undefined' && window.__fromWebApps === true) ||
@@ -21,7 +21,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');
   const workers = navigator.serviceWorker;
-  workers.register('./sw.js', {updateViaCache:'none'})
+  workers.register('./sw.js', { updateViaCache: 'none' })
     .catch(error => console.warn('Offline cache unavailable', error));
 
   function report(key) {
@@ -46,7 +46,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       } else {
         reg.active.postMessage(msg);
       }
-    }).catch(()=>{});
+    }).catch(() => {});
   }
   const hint = document.querySelector('[data-text="browserUpdates"]');
   if (installedMode && hint) {
@@ -134,8 +134,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     }
     translate();
     status.after(note);
-    new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+    new MutationObserver(translate).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice, {once:true});
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', notice, { once: true });
   else notice();
 })();
