@@ -112,7 +112,8 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "summaryRettTemplate": "Saudi RETT 5% Summary ({dir})\nProperty Price: {price}\nFirst Home Exempt: {exempt}\nTaxable Base: {taxable}\nRETT (5%): {rett}\nTotal Payable: {total}",
-    "summaryVatTemplate": "Saudi VAT {rate}% Summary ({dir})\nPre-tax: {preTax}\nVAT ({rate}%): {vat}\nTotal Incl. VAT: {total}"
+    "summaryVatTemplate": "Saudi VAT {rate}% Summary ({dir})\nPre-tax: {preTax}\nVAT ({rate}%): {vat}\nTotal Incl. VAT: {total}",
+    "shareApp": "Share this app"
   },
   "ar": {
     "name": "العربية",
@@ -223,7 +224,8 @@ const messages = {
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
     "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
     "summaryRettTemplate": "ملخص ضريبة التصرفات العقارية 5% ({dir})\nقيمة العقار: {price}\nإعفاء المسكن الأول: {exempt}\nالوعاء الخاضع: {taxable}\nالضريبة (5%): {rett}\nالإجمالي المستحق: {total}",
-    "summaryVatTemplate": "ملخص ضريبة القيمة المضافة {rate}% ({dir})\nقبل الضريبة: {preTax}\nالضريبة ({rate}%): {vat}\nالإجمالي شامل الضريبة: {total}"
+    "summaryVatTemplate": "ملخص ضريبة القيمة المضافة {rate}% ({dir})\nقبل الضريبة: {preTax}\nالضريبة ({rate}%): {vat}\nالإجمالي شامل الضريبة: {total}",
+    "shareApp": "شارك هذا التطبيق"
   }
 };
 

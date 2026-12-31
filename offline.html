@@ -1092,6 +1092,7 @@ html[dir="rtl"] .bd-cell strong {
     <p data-text="fixedVersion"></p>
 
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
@@ -1126,7 +1127,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1243,7 +1244,8 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "summaryRettTemplate": "Saudi RETT 5% Summary ({dir})\nProperty Price: {price}\nFirst Home Exempt: {exempt}\nTaxable Base: {taxable}\nRETT (5%): {rett}\nTotal Payable: {total}",
-    "summaryVatTemplate": "Saudi VAT {rate}% Summary ({dir})\nPre-tax: {preTax}\nVAT ({rate}%): {vat}\nTotal Incl. VAT: {total}"
+    "summaryVatTemplate": "Saudi VAT {rate}% Summary ({dir})\nPre-tax: {preTax}\nVAT ({rate}%): {vat}\nTotal Incl. VAT: {total}",
+    "shareApp": "Share this app"
   },
   "ar": {
     "name": "العربية",
@@ -1354,7 +1356,8 @@ const messages = {
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
     "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
     "summaryRettTemplate": "ملخص ضريبة التصرفات العقارية 5% ({dir})\nقيمة العقار: {price}\nإعفاء المسكن الأول: {exempt}\nالوعاء الخاضع: {taxable}\nالضريبة (5%): {rett}\nالإجمالي المستحق: {total}",
-    "summaryVatTemplate": "ملخص ضريبة القيمة المضافة {rate}% ({dir})\nقبل الضريبة: {preTax}\nالضريبة ({rate}%): {vat}\nالإجمالي شامل الضريبة: {total}"
+    "summaryVatTemplate": "ملخص ضريبة القيمة المضافة {rate}% ({dir})\nقبل الضريبة: {preTax}\nالضريبة ({rate}%): {vat}\nالإجمالي شامل الضريبة: {total}",
+    "shareApp": "شارك هذا التطبيق"
   }
 };
 
@@ -2214,6 +2217,20 @@ el('printBtn').onclick = () => {
 
 syncInputBox();
 translate();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
+})();
 </script>
 </body>
 </html>
