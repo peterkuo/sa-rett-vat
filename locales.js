@@ -113,7 +113,10 @@ const messages = {
     "updateFailed": "Update failed. Try again when online.",
     "summaryRettTemplate": "Saudi RETT 5% Summary ({dir})\nProperty Price: {price}\nFirst Home Exempt: {exempt}\nTaxable Base: {taxable}\nRETT (5%): {rett}\nTotal Payable: {total}",
     "summaryVatTemplate": "Saudi VAT {rate}% Summary ({dir})\nPre-tax: {preTax}\nVAT ({rate}%): {vat}\nTotal Incl. VAT: {total}",
-    "shareApp": "Share this app"
+    "shareApp": "Share this app",
+    "adjustNegativeHint": "Only non-negative amounts (SAR ≥ 0) are allowed; adjusted to 0.00 SAR.",
+    "adjustMaxHint": "Maximum supported amount is 1,000,000,000.00 SAR; capped at maximum.",
+    "adjustInvalidHint": "Unrecognized characters ignored; enter digits in SAR."
   },
   "ar": {
     "name": "العربية",
@@ -225,7 +228,10 @@ const messages = {
     "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
     "summaryRettTemplate": "ملخص ضريبة التصرفات العقارية 5% ({dir})\nقيمة العقار: {price}\nإعفاء المسكن الأول: {exempt}\nالوعاء الخاضع: {taxable}\nالضريبة (5%): {rett}\nالإجمالي المستحق: {total}",
     "summaryVatTemplate": "ملخص ضريبة القيمة المضافة {rate}% ({dir})\nقبل الضريبة: {preTax}\nالضريبة ({rate}%): {vat}\nالإجمالي شامل الضريبة: {total}",
-    "shareApp": "شارك هذا التطبيق"
+    "shareApp": "شارك هذا التطبيق",
+    "adjustNegativeHint": "تُقبل المبالغ غير السالبة فقط (\u2066≥ 0 ر.س\u2069)؛ تم ضبط القيمة إلى \u20660.00 ر.س\u2069.",
+    "adjustMaxHint": "الحد الأقصى المدعوم هو \u20661,000,000,000.00 ر.س\u2069؛ تم الضبط على الحد الأقصى.",
+    "adjustInvalidHint": "تم تجاهل الرموز غير الصالحة؛ أدخل أرقامًا بالريال السعودي."
   }
 };
 

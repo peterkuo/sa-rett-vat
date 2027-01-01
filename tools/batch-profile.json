@@ -1,0 +1,49 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "SA-AMOUNT-001: Non-negative SAR up to 1,000,000,000.00 with 2-decimal halala precision, grouping, and full-width digits",
+      "regional": true
+    },
+    "amountField": {
+      "kind": "field",
+      "basis": "SA-FIELD-001: Invalid SAR amount retracts VAT total and recovers cleanly",
+      "regional": true
+    },
+    "firstHomeCapFlag": {
+      "kind": "boundary",
+      "basis": "SA-RETT-FH-CAP-1M: Royal Order A/84 SAR 1,000,000.00 first-home exemption ceiling",
+      "regional": true
+    },
+    "firstHomeTaxJump": {
+      "kind": "boundary",
+      "basis": "SA-RETT-FH-TAX-STEP: First halala of buyer RETT appears at SAR 1,000,000.10 (0.10 * 5% = 0.005 -> 1 halala HALF_UP)",
+      "regional": true
+    },
+    "vatThreshold375k": {
+      "kind": "boundary",
+      "basis": "SA-VAT-THRESHOLD-375K: ZATCA SAR 375,000.00 mandatory VAT registration threshold",
+      "regional": true
+    }
+  }
+}

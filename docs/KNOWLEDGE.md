@@ -1,6 +1,6 @@
 # sa-rett-vat 專案知識庫
 
-> 最後壓縮日期：2026-12-28
+> 最後壓縮日期：2027-01-01
 > 本檔為 `sa-rett-vat` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手；壓縮後建議 ≤ 150 行）。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -39,4 +39,7 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-（已隨 v001 Beta 初版整理完畢）
+- `2027-01-01`｜A 軌 `calculator-kit` v1.1.0 同位取代完成（`v003`）｜`calc.js` 改為 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)` 單一引擎薄殼，公式與法規常數集中於 `tools/calculator-kit/descriptor.json`，`reviewDue` 維持原 `2027-01-01` 不因換代順延。
+- `2027-01-01`｜`descriptor.privacy` 與舊版 `#share` 契約對齊｜既有 `v001`/`v002` 顯式點擊 `#share` 會分享報價參數 `#m=&a=&d=&fh=/r=`（不含 A4 欄位 `docSeller`/`docBuyer`/`docRef`/`docVatNo`），故 `descriptor.json` 誠實宣告 `privacy.share: "allowlist"` 並列出 `["mode","amount","direction","firstHome","vatRate"]`，同時通過 `stability-lint` `privacy-share-leak`。
+- `2027-01-01`｜Arabic-Indic 數字與 `SA-RETT-VAT-P3-001`｜因 `calculator-kit/runtime/numeric.mjs` 尚不支援 `٠-٩`／`۰-۹`／`٬`／`٫`／`−`，目前於 `calc.js` `normalizeNumericText` 前置轉換（並已向母版投遞提案）；負數輸入（含 Unicode `−`）歸零時於 `#adjustHint` 顯示 EN/AR 說明。
+- `2027-01-01`｜`origin/main` `83a9a8b` 的 `window.prompt()` 修復｜rebase 併入 `#helpShareApp` 時同步移除原生 `window.prompt()` 改用 `copyText` Toast 回饋，並於 `@media print` 頂端補齊 `[hidden] { display: none !important; }`，達成 `stability-lint --strict` 0 error / 0 warn。

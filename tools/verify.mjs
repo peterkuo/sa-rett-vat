@@ -115,6 +115,36 @@ test('LAW_META, reviewDue UTC boundary, and zero-drift Saudi RETT 5% & VAT 15% m
   assert.deepEqual(calc.decodeShareHash(hash), { mode: 'rett', rettAmount: 185_000_000, rettDir: 'incl', firstHome: true });
 });
 
+test('calculator-kit single-engine parity, negative-input hints (P3-001), #helpShareApp lint safety, and state migration/rollback', () => {
+  const CK = createRequire(import.meta.url)('../calc-kit.js');
+  const DESC = createRequire(import.meta.url)('../calc-descriptor.js');
+  assert.equal(DESC.id, 'sa-rett-vat');
+  assert.equal(typeof CK.createCalculatorEngine, 'function');
+  assert.match(read('calc.js'), /createCalculatorEngine\(_desc\)/);
+
+  // SA-RETT-VAT-P3-001: Unicode minus, ASCII minus, Arabic-Indic minus, max cap, invalid chars
+  assert.deepEqual(calc.parseSarInput('−10'), { halalas: 0, adjusted: 'negative' });
+  assert.deepEqual(calc.parseSarInput('-1000000'), { halalas: 0, adjusted: 'negative' });
+  assert.deepEqual(calc.parseSarInput('-١٠٠'), { halalas: 0, adjusted: 'negative' });
+  assert.deepEqual(calc.parseSarInput('1500000000'), { halalas: 100_000_000_000, adjusted: 'max' });
+  assert.deepEqual(calc.parseSarInput('abc', 500), { halalas: 500, adjusted: 'invalid' });
+  assert.deepEqual(calc.parseSarInput('0.1'), { halalas: 10, adjusted: null });
+
+  // #helpShareApp preserved without native window.prompt
+  assert.match(read('index.html'), /id="helpShareApp"/);
+  assert.doesNotMatch(read('app.js'), /\bwindow\.prompt\s*\(/);
+
+  // Legacy state & hash migration + rollback round-trip
+  const legacySaved = { mode: 'rett', rettAmount: 185_000_000, rettDir: 'incl', firstHome: true, vatAmount: 1_000_000, vatDir: 'excl', vatRate: 15 };
+  const upgraded = calc.normalizeState(JSON.parse(JSON.stringify(legacySaved)));
+  assert.deepEqual(upgraded, legacySaved);
+  const edited = { ...upgraded, mode: 'vat', vatAmount: 2_500_000, vatDir: 'incl', vatRate: 0 };
+  const roundTripped = calc.normalizeState(JSON.parse(JSON.stringify(edited)));
+  assert.deepEqual(roundTripped, edited);
+  assert.equal(calc.calculateRett(140_000_000, 'excl', true).stateBorneRett, 5_000_000);
+  assert.equal(calc.calculateVat(37_500_000, 15, 'excl').exceedsVatThreshold, true);
+});
+
 test('one portable file with same version and full license', () => {
   const html = read('offline.html');
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');

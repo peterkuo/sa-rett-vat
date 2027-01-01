@@ -29,6 +29,24 @@ const undoBtn = el('undoBtn');
 let toastTimer = 0;
 let undoHandler = null;
 let activeSubtab = 'inputs';
+let adjustHintKind = null;
+
+function updateAdjustHint(kind = adjustHintKind) {
+  adjustHintKind = kind || null;
+  const hint = el('adjustHint');
+  if (!hint) return;
+  if (!adjustHintKind) {
+    hint.hidden = true;
+    hint.textContent = '';
+    return;
+  }
+  const t = messages[currentLang()];
+  const key = adjustHintKind === 'negative'
+    ? 'adjustNegativeHint'
+    : (adjustHintKind === 'max' ? 'adjustMaxHint' : 'adjustInvalidHint');
+  hint.textContent = t[key] || '';
+  hint.hidden = false;
+}
 
 function showToast(message, undoFn = null, durationMs = 2600) {
   if (!toast || !toastText) return;
@@ -410,6 +428,7 @@ function translate() {
     const params = new URLSearchParams({ app: 'sa-rett-vat', v: ver, lang: code });
     fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
   }
+  updateAdjustHint(adjustHintKind);
   render();
 }
 
@@ -437,6 +456,7 @@ el('help').onclick = () => dialog.showModal();
 el('modeRett').onclick = () => {
   if (state.mode === 'rett') return;
   state.mode = 'rett';
+  updateAdjustHint(null);
   persistState();
   syncInputBox();
   render();
@@ -445,6 +465,7 @@ el('modeRett').onclick = () => {
 el('modeVat').onclick = () => {
   if (state.mode === 'vat') return;
   state.mode = 'vat';
+  updateAdjustHint(null);
   persistState();
   syncInputBox();
   render();
@@ -457,17 +478,23 @@ el('tabBreakdown').onclick = () => setSubtab('breakdown');
 // Amount editing
 const amountInput = el('amountInput');
 amountInput.oninput = () => {
-  setActiveAmount(sarToHalalas(amountInput.value, activeAmount()));
+  const parsed = parseSarInput(amountInput.value, activeAmount());
+  setActiveAmount(parsed.halalas);
+  updateAdjustHint(parsed.adjusted);
   persistState();
   render();
 };
 amountInput.onblur = () => {
+  const parsed = parseSarInput(amountInput.value, activeAmount());
   syncInputBox();
+  if (parsed.adjusted) updateAdjustHint(parsed.adjusted);
 };
 
 el('amountDown').onclick = () => {
   const step = state.mode === 'rett' ? 5_000_000 : 10_000;
-  setActiveAmount(activeAmount() - step);
+  const next = activeAmount() - step;
+  updateAdjustHint(next < 0 ? 'negative' : null);
+  setActiveAmount(next);
   persistState();
   syncInputBox();
   render();
@@ -475,7 +502,9 @@ el('amountDown').onclick = () => {
 
 el('amountUp').onclick = () => {
   const step = state.mode === 'rett' ? 5_000_000 : 10_000;
-  setActiveAmount(activeAmount() + step);
+  const next = activeAmount() + step;
+  updateAdjustHint(next > MAX_HALALAS ? 'max' : null);
+  setActiveAmount(next);
   persistState();
   syncInputBox();
   render();
@@ -485,6 +514,7 @@ for (const btn of document.querySelectorAll('#presetRow .preset-btn')) {
   btn.onclick = () => {
     const halalas = Number(btn.dataset.halalas);
     if (!Number.isFinite(halalas)) return;
+    updateAdjustHint(null);
     setActiveAmount(halalas);
     persistState();
     syncInputBox();
@@ -542,11 +572,13 @@ el('sampleBtn').onclick = () => {
     state.vatDir = 'excl';
     state.vatRate = 15;
   }
+  updateAdjustHint(null);
   persistState();
   syncInputBox();
   render();
   showToast(t.sampleLoaded, () => {
     state = prev;
+    updateAdjustHint(null);
     persistState();
     syncInputBox();
     render();
@@ -559,11 +591,13 @@ el('resetBtn').onclick = () => {
   const prev = { ...state };
   setActiveAmount(0);
   if (state.mode === 'rett') state.firstHome = false;
+  updateAdjustHint(null);
   persistState();
   syncInputBox();
   render();
   showToast(t.resetDone, () => {
     state = prev;
+    updateAdjustHint(null);
     persistState();
     syncInputBox();
     render();
@@ -613,6 +647,7 @@ translate();
     try {
       if (navigator.share) { await navigator.share({ title, url: u }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+    const t = messages[currentLang()];
+    await copyText(u, t.shareCopied, t.shareFailed);
   });
 })();

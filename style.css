@@ -769,6 +769,7 @@ html[dir="rtl"] .bd-cell strong {
 
 @media print {
   @page { size: A4; margin: 14mm; }
+  [hidden] { display: none !important; }
   body {
     background: #fff;
     color: #111;
@@ -841,6 +842,32 @@ html[dir="rtl"] .bd-cell strong {
     padding-top: 8px;
     line-height: 1.45;
   }
+}
+
+.adjust-hint {
+  display: block;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  border: 1px solid #ead4ab;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.help-share-row {
+  margin: 0 0 0.6rem;
+}
+
+.help-share-app {
+  width: 100%;
+  min-height: var(--tap-min);
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {

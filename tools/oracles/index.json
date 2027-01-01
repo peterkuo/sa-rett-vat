@@ -1,0 +1,477 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "sa-rett-vat",
+  "cases": [
+    {
+      "id": "SA-RETT-STD-1M",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "ZATCA-RETT-S1",
+        "docs/LAW-SPEC.md#Case-1"
+      ],
+      "input": {
+        "mode": "rett",
+        "amount": "1000000.00",
+        "direction": "excl",
+        "firstHome": false,
+        "vatRate": "15"
+      },
+      "expected": {
+        "propertyPrice": "100000000",
+        "exemptPortion": "0",
+        "taxableBase": "100000000",
+        "stateBorneRett": "0",
+        "rett": "5000000",
+        "rettTotal": "105000000",
+        "firstHomeSavings": "5000000",
+        "aboveFirstHomeCap": false
+      },
+      "derivation": [
+        "LAW-SPEC Case 1: Standard property sale SAR 1,000,000.00 (100,000,000 halalas)",
+        "totalRett = round2(1,000,000 * 0.05) = SAR 50,000.00 (5,000,000 halalas)",
+        "stateBorneRett = 0 (firstHome=false); buyerRett = 5,000,000 halalas; total = 105,000,000 halalas"
+      ]
+    },
+    {
+      "id": "SA-RETT-FH-850K",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "ZATCA-RETT-S1",
+        "docs/LAW-SPEC.md#Case-2"
+      ],
+      "input": {
+        "mode": "rett",
+        "amount": "850000.00",
+        "direction": "excl",
+        "firstHome": true,
+        "vatRate": "15"
+      },
+      "expected": {
+        "propertyPrice": "85000000",
+        "exemptPortion": "85000000",
+        "taxableBase": "0",
+        "stateBorneRett": "4250000",
+        "rett": "0",
+        "rettTotal": "85000000",
+        "firstHomeSavings": "4250000",
+        "aboveFirstHomeCap": false
+      },
+      "derivation": [
+        "LAW-SPEC Case 2: Saudi citizen 1st home SAR 850,000.00 <= SAR 1,000,000.00 cap",
+        "totalRett = 850,000 * 0.05 = SAR 42,500.00 (4,250,000 halalas)",
+        "stateBorneRett = min(850,000, 1,000,000) * 0.05 = SAR 42,500.00; buyerRett = SAR 0.00"
+      ]
+    },
+    {
+      "id": "SA-RETT-FH-1-4M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "ZATCA-RETT-S1",
+        "docs/LAW-SPEC.md#Case-3"
+      ],
+      "input": {
+        "mode": "rett",
+        "amount": "1400000.00",
+        "direction": "excl",
+        "firstHome": true,
+        "vatRate": "15"
+      },
+      "expected": {
+        "propertyPrice": "140000000",
+        "exemptPortion": "100000000",
+        "taxableBase": "40000000",
+        "stateBorneRett": "5000000",
+        "rett": "2000000",
+        "rettTotal": "142000000",
+        "standardRettAtPrice": "7000000",
+        "exemptRettAtPrice": "2000000",
+        "firstHomeSavings": "5000000",
+        "aboveFirstHomeCap": true
+      },
+      "derivation": [
+        "LAW-SPEC Case 3: Saudi citizen 1st home SAR 1,400,000.00",
+        "totalRett = 1,400,000 * 0.05 = SAR 70,000.00 (7,000,000 halalas)",
+        "stateBorneRett = 1,000,000 * 0.05 = SAR 50,000.00 (5,000,000 halalas)",
+        "buyerRett = 70,000 - 50,000 = SAR 20,000.00 (2,000,000 halalas); total = 142,000,000 halalas"
+      ]
+    },
+    {
+      "id": "SA-RETT-FH-CAP-EXACT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "ZATCA-RETT-S1"
+      ],
+      "input": {
+        "mode": "rett",
+        "amount": "1000000.00",
+        "direction": "excl",
+        "firstHome": true,
+        "vatRate": "15"
+      },
+      "expected": {
+        "propertyPrice": "100000000",
+        "exemptPortion": "100000000",
+        "taxableBase": "0",
+        "stateBorneRett": "5000000",
+        "rett": "0",
+        "rettTotal": "100000000",
+        "aboveFirstHomeCap": false
+      },
+      "derivation": [
+        "Exact SAR 1,000,000.00 first-home cap yields stateBorneRett = SAR 50,000.00, buyerRett = 0"
+      ]
+    },
+    {
+      "id": "SA-RETT-INCL-1-575M",
+      "kind": "inverse",
+      "origin": "historical-regression",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "ZATCA-RETT-S1",
+        "sa-rett-vat/tools/verify.mjs"
+      ],
+      "input": {
+        "mode": "rett",
+        "amount": "1575000.00",
+        "direction": "incl",
+        "firstHome": false,
+        "vatRate": "15"
+      },
+      "expected": {
+        "propertyPrice": "150000000",
+        "exemptPortion": "0",
+        "taxableBase": "150000000",
+        "rett": "7500000",
+        "rettTotal": "157500000"
+      },
+      "derivation": [
+        "Reverse standard RETT on budget SAR 1,575,000.00: 157,500,000 * 100 / 105 = 150,000,000 halalas",
+        "rett = 157,500,000 - 150,000,000 = 7,500,000 halalas (SAR 75,000.00)"
+      ]
+    },
+    {
+      "id": "SA-RETT-FH-INCL-1-525M",
+      "kind": "inverse",
+      "origin": "historical-regression",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "ZATCA-RETT-S1",
+        "sa-rett-vat/tools/verify.mjs"
+      ],
+      "input": {
+        "mode": "rett",
+        "amount": "1525000.00",
+        "direction": "incl",
+        "firstHome": true,
+        "vatRate": "15"
+      },
+      "expected": {
+        "propertyPrice": "150000000",
+        "exemptPortion": "100000000",
+        "taxableBase": "50000000",
+        "stateBorneRett": "5000000",
+        "rett": "2500000",
+        "rettTotal": "152500000"
+      },
+      "derivation": [
+        "Budget SAR 1,525,000.00 > SAR 1,000,000.00 cap -> excess = 52,500,000 halalas",
+        "taxableBase = 52,500,000 * 100 / 105 = 50,000,000 halalas (SAR 500,000.00)",
+        "propertyPrice = 100,000,000 + 50,000,000 = 150,000,000; rett = 2,500,000"
+      ]
+    },
+    {
+      "id": "SA-VAT-EXCL-15-10K",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "ZATCA-VAT-S2",
+        "docs/LAW-SPEC.md#Case-4"
+      ],
+      "input": {
+        "mode": "vat",
+        "amount": "10000.00",
+        "direction": "excl",
+        "firstHome": false,
+        "vatRate": "15"
+      },
+      "expected": {
+        "vatPreTax": "1000000",
+        "vatTax": "150000",
+        "vatTotal": "1150000",
+        "exceedsVatThreshold": false
+      },
+      "derivation": [
+        "LAW-SPEC Case 4: Standard 15% VAT on net SAR 10,000.00 (1,000,000 halalas)",
+        "vat = 1,000,000 * 15 / 100 = 150,000 halalas (SAR 1,500.00); gross = 1,150,000 halalas (SAR 11,500.00)"
+      ]
+    },
+    {
+      "id": "SA-VAT-INCL-15-11-5K",
+      "kind": "inverse",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "ZATCA-VAT-S2",
+        "docs/LAW-SPEC.md#Case-5"
+      ],
+      "input": {
+        "mode": "vat",
+        "amount": "11500.00",
+        "direction": "incl",
+        "firstHome": false,
+        "vatRate": "15"
+      },
+      "expected": {
+        "vatPreTax": "1000000",
+        "vatTax": "150000",
+        "vatTotal": "1150000",
+        "exceedsVatThreshold": false
+      },
+      "derivation": [
+        "LAW-SPEC Case 5: Reverse 15% VAT on gross SAR 11,500.00 (1,150,000 halalas)",
+        "net = 1,150,000 * 100 / 115 = 1,000,000 halalas (SAR 10,000.00); vat = 150,000 halalas (SAR 1,500.00)"
+      ]
+    },
+    {
+      "id": "SA-VAT-INCL-15-999-99-CONSERVATION",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "ZATCA-VAT-S2",
+        "sa-rett-vat/tools/verify.mjs"
+      ],
+      "input": {
+        "mode": "vat",
+        "amount": "999.99",
+        "direction": "incl",
+        "firstHome": false,
+        "vatRate": "15"
+      },
+      "expected": {
+        "vatPreTax": "86956",
+        "vatTax": "13043",
+        "vatTotal": "99999"
+      },
+      "derivation": [
+        "99,999 * 100 / 115 = 86,955.65217... -> HALF_UP = 86,956 halalas (SAR 869.56)",
+        "vat = 99,999 - 86,956 = 13,043 halalas (SAR 130.43); check: 86,956 + 13,043 === 99,999"
+      ]
+    },
+    {
+      "id": "SA-VAT-ZERO-5K",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "sa-2025-2026",
+      "sourceRefs": [
+        "ZATCA-VAT-S2",
+        "sa-rett-vat/tools/verify.mjs"
+      ],
+      "input": {
+        "mode": "vat",
+        "amount": "5000.00",
+        "direction": "incl",
+        "firstHome": false,
+        "vatRate": "0"
+      },
+      "expected": {
+        "vatPreTax": "500000",
+        "vatTax": "0",
+        "vatTotal": "500000"
+      },
+      "derivation": [
+        "0% zero-rated supply: net = 500,000 halalas, vat = 0, total = 500,000 halalas"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SA-AMOUNT-001: Non-negative SAR up to 1,000,000,000.00 with 2-decimal halala precision, grouping, and full-width digits",
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "100000000000",
+      "grouped": [
+        "1,500,000.50",
+        150000050
+      ],
+      "extra": [
+        [
+          "123.456",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ],
+        [
+          "１０００.５",
+          100050
+        ],
+        [
+          "-10",
+          null
+        ],
+        [
+          "1000000000.01",
+          null
+        ],
+        [
+          "9007199254740992",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "amountField": {
+        "basis": "SA-FIELD-001: Invalid SAR amount retracts VAT total and recovers cleanly",
+        "field": "amount",
+        "outputId": "vatTotal",
+        "valid": [
+          "10000.00",
+          1150000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100.555",
+            null
+          ],
+          [
+            "1,2,3",
+            null
+          ],
+          [
+            "1000000000.01",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "10,000.00",
+            1150000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "firstHomeCapFlag": {
+        "basis": "SA-RETT-FH-CAP-1M: Royal Order A/84 SAR 1,000,000.00 first-home exemption ceiling",
+        "field": "amount",
+        "outputId": "aboveFirstHomeCap",
+        "before": [
+          {
+            "mode": "rett",
+            "direction": "excl",
+            "firstHome": true,
+            "amount": "999999.99"
+          },
+          false
+        ],
+        "at": [
+          {
+            "mode": "rett",
+            "direction": "excl",
+            "firstHome": true,
+            "amount": "1000000.00"
+          },
+          false
+        ],
+        "after": [
+          {
+            "mode": "rett",
+            "direction": "excl",
+            "firstHome": true,
+            "amount": "1000000.01"
+          },
+          true
+        ]
+      },
+      "firstHomeTaxJump": {
+        "basis": "SA-RETT-FH-TAX-STEP: First halala of buyer RETT appears at SAR 1,000,000.10 (0.10 * 5% = 0.005 -> 1 halala HALF_UP)",
+        "field": "amount",
+        "outputId": "rett",
+        "before": [
+          {
+            "mode": "rett",
+            "direction": "excl",
+            "firstHome": true,
+            "amount": "1000000.00"
+          },
+          0
+        ],
+        "at": [
+          {
+            "mode": "rett",
+            "direction": "excl",
+            "firstHome": true,
+            "amount": "1000000.09"
+          },
+          0
+        ],
+        "after": [
+          {
+            "mode": "rett",
+            "direction": "excl",
+            "firstHome": true,
+            "amount": "1000000.10"
+          },
+          1
+        ]
+      },
+      "vatThreshold375k": {
+        "basis": "SA-VAT-THRESHOLD-375K: ZATCA SAR 375,000.00 mandatory VAT registration threshold",
+        "field": "amount",
+        "outputId": "exceedsVatThreshold",
+        "before": [
+          {
+            "mode": "vat",
+            "direction": "excl",
+            "vatRate": "15",
+            "amount": "374999.99"
+          },
+          false
+        ],
+        "at": [
+          {
+            "mode": "vat",
+            "direction": "excl",
+            "vatRate": "15",
+            "amount": "375000.00"
+          },
+          true
+        ],
+        "after": [
+          {
+            "mode": "vat",
+            "direction": "excl",
+            "vatRate": "15",
+            "amount": "375000.01"
+          },
+          true
+        ]
+      }
+    }
+  }
+}
